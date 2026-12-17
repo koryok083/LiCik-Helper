@@ -52,4 +52,3 @@ for rel, body in blocks:
         p.write_text(content, encoding="utf-8")
 
 print("Selesai. Lanjut: bash scripts/check-map.sh && bash scripts/make-zip.sh")
-  

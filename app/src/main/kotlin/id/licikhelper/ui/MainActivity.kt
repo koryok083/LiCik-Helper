@@ -1,0 +1,108 @@
+package id.licikhelper.ui
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import id.licikhelper.core.Phase
+
+class MainActivity : ComponentActivity() {
+    private val vm: MainViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            MaterialTheme(colorScheme = darkColorScheme()) {
+                Surface(Modifier.fillMaxSize()) { Screen(vm) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Screen(vm: MainViewModel) {
+    val s by vm.state.collectAsState()
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.pickImage(uri)
+    }
+    val ready = s.imageName != null && s.selected >= 0 && !s.busy
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).safeDrawingPadding(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("LiCik-Helper", style = MaterialTheme.typography.headlineMedium)
+        AssistChip(onClick = {}, label = { Text("Mode: Non-root (USB OTG)") })
+
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("1. Image", style = MaterialTheme.typography.titleMedium)
+                Text(s.imageName?.let { "$it (${s.imageSize?.let(::fmt) ?: "?"})" } ?: "Belum dipilih")
+                Button(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !s.busy) { Text("Pilih image") }
+            }
+        }
+
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("2. Target", style = MaterialTheme.typography.titleMedium)
+                if (s.targets.isEmpty()) Text("Tidak ada perangkat USB. Sambungkan lewat kabel OTG.")
+                s.targets.forEachIndexed { i, t ->
+                    Row(Modifier.fillMaxWidth().selectable(selected = i == s.selected, onClick = { vm.select(i) })) {
+                        RadioButton(selected = i == s.selected, onClick = { vm.select(i) })
+                        Text(t.label, Modifier.padding(top = 12.dp))
+                    }
+                }
+                OutlinedButton(onClick = vm::refresh, enabled = !s.busy) { Text("Deteksi ulang") }
+            }
+        }
+
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("3. Tulis", style = MaterialTheme.typography.titleMedium)
+                val p = s.progress
+                if (p != null) {
+                    val frac = p.totalBytes?.let { if (it > 0) p.doneBytes.toFloat() / it else 0f }
+                    if (frac != null) LinearProgressIndicator(progress = { frac }, Modifier.fillMaxWidth())
+                    else LinearProgressIndicator(Modifier.fillMaxWidth())
+                    val tahap = when (p.phase) { Phase.WRITING -> "Menulis"; Phase.VERIFYING -> "Verifikasi"; Phase.DONE -> "Selesai" }
+                    Text("$tahap: ${fmt(p.doneBytes)} @ ${fmt(p.bytesPerSecond)}/s")
+                }
+                s.message?.let { Text(it) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = vm::askConfirm, enabled = ready) { Text("Tulis") }
+                    if (s.busy) OutlinedButton(onClick = vm::cancelWrite) { Text("Batal") }
+                }
+            }
+        }
+    }
+
+    if (s.confirming) {
+        val t = s.targets.getOrNull(s.selected)?.label
+        AlertDialog(
+            onDismissRequest = vm::cancelConfirm,
+            title = { Text("Hapus semua data?") },
+            text = { Text("Semua data di \"$t\" akan hilang dan ditimpa oleh ${s.imageName}.") },
+            confirmButton = { TextButton(onClick = vm::startWrite) { Text("Tulis sekarang") } },
+            dismissButton = { TextButton(onClick = vm::cancelConfirm) { Text("Batal") } },
+        )
+    }
+}
+
+private fun fmt(b: Long): String = when {
+    b >= 1L shl 30 -> "%.2f GiB".format(b / (1L shl 30).toDouble())
+    b >= 1L shl 20 -> "%.1f MiB".format(b / (1L shl 20).toDouble())
+    b >= 1L shl 10 -> "%.1f KiB".format(b / 1024.0)
+    else -> "$b B"
+}
