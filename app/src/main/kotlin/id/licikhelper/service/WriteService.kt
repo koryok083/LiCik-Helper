@@ -46,6 +46,7 @@ class WriteService : Service() {
         val imageSize = intent.getLongExtra(EXTRA_IMAGE_SIZE, 0L)
         val imageName = intent.getStringExtra(EXTRA_IMAGE_NAME) ?: "image"
         val deviceIndex = intent.getIntExtra(EXTRA_DEVICE_INDEX, -1)
+        val backend = intent.getStringExtra(EXTRA_BACKEND) ?: "usb"
         val log = LogWriter(this)
 
         // Check battery before start
@@ -57,7 +58,7 @@ class WriteService : Service() {
         }
 
         startForegroundNotif("Menyiapkan penulisan...")
-        log.info("Mulai tulis: $imageName → device #$deviceIndex")
+        log.info("Mulai tulis ($backend): $imageName → device #$deviceIndex")
 
         // Register error detector
         ErrorDetector.registerErrorDetector(this) { errorMsg ->
@@ -69,19 +70,31 @@ class WriteService : Service() {
         currentJob = scope.launch {
             try {
                 val ctx = this@WriteService
-                val um = ctx.getSystemService(Context.USB_SERVICE) as android.hardware.usb.UsbManager
-                val devs = UsbMassStorageDevice.getMassStorageDevices(ctx)
-                val msd = devs.getOrNull(deviceIndex) ?: run {
-                    log.error("Device #$deviceIndex tidak ditemukan")
-                    sendBroadcast(Intent(ACTION_WRITE_ERROR).putExtra(EXTRA_ERROR, "Perangkat tidak ditemukan"))
-                    return@launch
-                }
-
                 val source = ImageSource(imageName, imageSize) { ctx.contentResolver.openInputStream(imageUri)!! }
-                var dev: UsbBlockDevice? = null
+                var dev: id.licikhelper.core.BlockDevice? = null
 
                 try {
-                    dev = withContext(Dispatchers.IO) { UsbBlockDevice.open(msd) }
+                    dev = when (backend) {
+                        "root" -> withContext(Dispatchers.IO) {
+                            val devices = id.licikhelper.root.RootBlockDevice.listDevices()
+                            devices.getOrNull(deviceIndex) ?: run {
+                                log.error("Root device #$deviceIndex tidak ditemukan")
+                                sendBroadcast(Intent(ACTION_WRITE_ERROR).putExtra(EXTRA_ERROR, "Perangkat root tidak ditemukan"))
+                                return@launch
+                            }
+                        }
+                        else -> {
+                            val um = ctx.getSystemService(Context.USB_SERVICE) as android.hardware.usb.UsbManager
+                            val devs = UsbMassStorageDevice.getMassStorageDevices(ctx)
+                            val msd = devs.getOrNull(deviceIndex) ?: run {
+                                log.error("USB device #$deviceIndex tidak ditemukan")
+                                sendBroadcast(Intent(ACTION_WRITE_ERROR).putExtra(EXTRA_ERROR, "Perangkat USB tidak ditemukan"))
+                                return@launch
+                            }
+                            withContext(Dispatchers.IO) { UsbBlockDevice.open(msd) }
+                        }
+                    }
+
                     log.info("Device terbuka: ${dev.displayName} (${dev.sizeBytes} bytes)")
 
                     SafetyGuard.check(dev, imageSize)
