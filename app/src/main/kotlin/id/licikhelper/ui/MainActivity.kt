@@ -100,7 +100,10 @@ private fun Screen(vm: MainViewModel) {
         }
 
         s.formatWarning?.let { warning ->
-            Card(Modifier.fillMaxWidth(), backgroundColor = MaterialTheme.colorScheme.errorContainer) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
+            ) {
                 Column(Modifier.padding(16.dp)) {
                     Text("⚠️ Peringatan", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
                     Text(warning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer)

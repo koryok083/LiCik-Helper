@@ -56,6 +56,7 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
 
 ## Riwayat
 
+- 2026-12-17: fix MainViewModel unresolved references: tambah import UsbBlockDevice, ganti `app` → `getApplication()`. Commit `b311a07`.
 - 2026-12-17: FAT32 format detection ditambahkan - tampilkan peringatan jika image >4GB pada target FAT32. Commit `fdbc1be`.
 - 2026-12-17: fix 4 compilation error (RootBlockDevice read signature, shell `\$NF` escape, `return@launch` di withContext, MainViewModel.select). Commit `c6bddcd`.
 - 2026-12-17: fix libsu dependency version 5.2.3→5.2.2 (versi 5.2.3 tidak tersedia di GitHub releases). Commit `a64b7a3`.
