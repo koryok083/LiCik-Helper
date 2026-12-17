@@ -8,6 +8,9 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 ### Diubah
 - Nama proyek menjadi **LiCik-Helper**; paket/applicationId menjadi `id.licikhelper`; zip menjadi `dist/licik-helper.zip`.
 
+### Ditambahkan
+- FormatDetector: deteksi FAT32 target, warning jika image >4GB (fdbc1be)
+
 ### Diperbaiki
 - Kompilasi: RootBlockDevice.read return Unit (bukan Int), shell escape `\$NF`, `return@launch` di withContext diganti null check, MainViewModel.select() ditambahkan (c6bddcd)
 - Libsu dependency: gunakan versi 5.2.2 (versi 5.2.3 tidak ada di GitHub releases) (a64b7a3)

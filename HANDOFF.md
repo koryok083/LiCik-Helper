@@ -51,11 +51,12 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
 6. ✅ Penanganan error (kabel tercabut, baterai lemah). (8336f21)
 7. ✅ v1.5: Backend root (libsu 5.2.3), UI selector, write via RootBlockDevice. (6f64cf5, 6b88667, 0764953)
 8. ⏳ Tampilan isi partisi target — kompleks, butuh akses perangkat hidup.
-9. FAT32 format detection dan handling.
+9. ✅ FAT32 format detection dan handling. (fdbc1be)
 10. Versi 2.0: ISO Windows support, NTFS format.
 
 ## Riwayat
 
+- 2026-12-17: FAT32 format detection ditambahkan - tampilkan peringatan jika image >4GB pada target FAT32. Commit `fdbc1be`.
 - 2026-12-17: fix 4 compilation error (RootBlockDevice read signature, shell `\$NF` escape, `return@launch` di withContext, MainViewModel.select). Commit `c6bddcd`.
 - 2026-12-17: fix libsu dependency version 5.2.3→5.2.2 (versi 5.2.3 tidak tersedia di GitHub releases). Commit `a64b7a3`.
 - 2026-12-17: proyek diganti nama menjadi LiCik-Helper (paket `id.licikhelper`, zip `licik-helper.zip`). Belum dikompilasi.

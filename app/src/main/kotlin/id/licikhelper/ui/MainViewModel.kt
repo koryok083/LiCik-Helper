@@ -20,6 +20,7 @@ import id.licikhelper.core.PartitionDetector
 import id.licikhelper.core.PartitionInfo
 import id.licikhelper.core.Progress
 import id.licikhelper.service.WriteService
+import id.licikhelper.usb.UsbBlockDevice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -155,7 +156,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     val device = when (_state.value.backend) {
                         "root" -> id.licikhelper.root.RootBlockDevice.listDevices().getOrNull(index)
                         else -> {
-                            val msd = UsbMassStorageDevice.getMassStorageDevices(app).getOrNull(index)
+                            val msd = UsbMassStorageDevice.getMassStorageDevices(getApplication()).getOrNull(index)
                             msd?.let { UsbBlockDevice.open(it) }
                         }
                     }
