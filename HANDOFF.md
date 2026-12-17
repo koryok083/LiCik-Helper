@@ -38,7 +38,8 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
 - **Deteksi partisi.** Parse MBR/GPT dari image, tampilkan skema dan daftar partisi di UI.
 - **Dekompresi tersedia.** XZ (1.9) dan Zstandard (1.5.6-3) didukung.
 - **Logging + sharing.** Write events dicatat ke file, bisa dibagikan via intent.
-- Belum diuji di perangkat nyata (USB OTG, card reader).
+- **v1.5: Root backend.** Libsu 5.2.3 integration, user dapat pilih USB OTG atau Root (Shizuku/su) di UI.
+- Belum diuji di perangkat nyata (USB OTG, card reader, root).
 
 ## TODO berikutnya (urut)
 
@@ -48,8 +49,10 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
 4. ✅ Dekompresi `.xz` dan `.zst` (pustaka JVM murni: xz 1.9, zstd-jni 1.5.6-3). (1b4158f)
 5. ✅ Riwayat dan log yang bisa dibagikan. (886d511)
 6. ✅ Penanganan error (kabel tercabut, baterai lemah). (8336f21)
-7. ⏳ Tampilan isi partisi target — kompleks, butuh akses perangkat hidup.
-8. Versi 1.5: backend root (libsu), format FAT32/exFAT, backup ke image. Versi 2.0: ISO Windows.
+7. ✅ v1.5: Backend root (libsu 5.2.3), UI selector, write via RootBlockDevice. (6f64cf5, 6b88667, 0764953)
+8. ⏳ Tampilan isi partisi target — kompleks, butuh akses perangkat hidup.
+9. FAT32 format detection dan handling.
+10. Versi 2.0: ISO Windows support, NTFS format.
 
 ## Riwayat
 

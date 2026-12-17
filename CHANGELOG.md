@@ -19,6 +19,7 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 - XZ dan Zstandard decompression: `.xz` dan `.zst` formats sekarang didukung (1b4158f)
 - Logging dan log sharing: write events dicatat, bisa dibagikan via intent (886d511)
 - Error detection: USB disconnect + battery low warning, otomatis cancel write (8336f21)
+- v1.5 Root backend: libsu 5.2.3 integration, UI backend selector (USB OTG / Root), RootBlockDevice via Shell (6f64cf5, 6b88667, 0764953)
 
 ## [0.1.0] - 2026-12-17
 
