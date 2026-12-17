@@ -3,12 +3,15 @@
 Format: [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), versi mengikuti `versionName` di `app/build.gradle.kts`.
 Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pindahkan ke versi baru saat rilis.
 
-## [Belum dirilis]
+## [1.0.0] - 2026-12-17
+
+Rilis pertama: USB OTG, root backend, dekompresi, verifikasi SHA-256, Windows ISO/WIM support.
 
 ### Diubah
 - Nama proyek menjadi **LiCik-Helper**; paket/applicationId menjadi `id.licikhelper`; zip menjadi `dist/licik-helper.zip`.
 
 ### Ditambahkan
+- FormatDetector: tambah exFAT dan ext4 detection, improve warning messages (d555a44)
 - WimHandler: deteksi Windows Imaging Format (install.wim), ukuran, warning jika >4GB split diperlukan (e6896c3)
 - IsoExtractor: deteksi hybrid ISO (MBR + ISO9660), label volume, bootable flag - support Windows installer (2ecbf69)
 - FormatDetector: deteksi FAT32 target, warning jika image >4GB (fdbc1be)

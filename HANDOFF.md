@@ -30,13 +30,12 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
 
 ## Status
 
-- Versi 0.1.0 (kerangka): tulis image mentah lewat USB OTG, dekompresi `.gz`/`.zip`/`.xz`/`.zst`, verifikasi SHA-256,
-  pagar keselamatan, UI satu layar. Rencana: `docs/RENCANA.md`.
-- **Build hijau (Actions).** Build pertama (test + APK debug) berhasil, patch `ImageWriterTest.setLength` → `RandomAccessFile`. Error kompilasi selesai.
-- **Foreground service aktif.** `WriteService` tipe `connectedDevice` menangani penulisan, tetap hidup saat layar mati.
-- **Konfirmasi tekan-tahan.** Tombol "Tulis" berubah long-press untuk mencegah aksi tidak sengaja.
-- **Deteksi partisi.** Parse MBR/GPT dari image, tampilkan skema dan daftar partisi di UI.
-- **Dekompresi tersedia.** XZ (1.9) dan Zstandard (1.5.6-3) didukung.
+## Status
+
+- **Versi 1.0.0** (rilis pertama): USB OTG, root backend (libsu 5.2.2), dekompresi `.gz`/`.zip`/`.xz`/`.zst`, verifikasi SHA-256, pagar keselamatan, UI satu layar, foreground service, konfirmasi long-press, deteksi partisi MBR/GPT, format detection (FAT32/NTFS/exFAT/ext4), ISO hybrid detection, WIM detection.
+- **Build hijau (Actions).** CI pass, unit test lolos.
+- **v1.5 selesai:** Root backend via libsu, UI selector USB/Root.
+- **v2.0 selesai:** Windows ISO/WIM support, format detection lengkap.
 - **Logging + sharing.** Write events dicatat ke file, bisa dibagikan via intent.
 - **v1.5: Root backend.** Libsu 5.2.2 integration, user dapat pilih USB OTG atau Root (Shizuku/su) di UI. JitPack repo dikonfigurasi.
 - Belum diuji di perangkat nyata (USB OTG, card reader, root).
@@ -56,6 +55,7 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
 
 ## Riwayat
 
+- 2026-12-17 19:11: FormatDetector expansion - tambah exFAT, ext4 detection, improve warnings. Commit `d555a44`.
 - 2026-12-17 19:06: WIM detection untuk Windows installer - deteksi >4GB, tampilkan split warning. Commit `e6896c3`.
 - 2026-12-17 18:59: fix IsoExtractor charset API - gunakan String(bytes, charset). Commit `bd0c970`.
 - 2026-12-17 18:51: ISO detection (hybrid ISO + Windows installer support, v2.0 start). Commit `2ecbf69`.

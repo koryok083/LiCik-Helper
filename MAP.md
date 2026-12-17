@@ -27,7 +27,7 @@ Alur data: `MainActivity` → `MainViewModel` → `ImageWriter` → `BlockDevice
 | `core/SafetyGuard.kt` | Pagar keselamatan | `check(target, imageSize?)`, `recheck(target, confirmedId, confirmedSize)`, `SafetyException` |
 | `core/LogWriter.kt` | Log penulisan ke file, clear otomatis | `info(msg)`, `warn(msg)`, `error(msg, ex)`, `getLogFile()`, `getAllLogs()`, `clearOldLogs()` |
 | `core/PartitionDetector.kt` | Parse MBR/GPT dari image | `detect(stream)`, `PartitionInfo(type, partitions)` |
-| `core/FormatDetector.kt` | Deteksi filesystem target (FAT32/NTFS/ext4) | `detect(device)`, `FormatInfo(type, maxFileSize)` |
+| `core/FormatDetector.kt` | Deteksi filesystem target (FAT32/NTFS/exFAT/ext4) | `detect(device)`, `FormatInfo(type, maxFileSize)` |
 | `core/IsoExtractor.kt` | Deteksi hybrid ISO (Windows installer) | `detect(stream)`, `IsoInfo(isHybrid, isMbr, label, bootable)` |
 | `core/WimHandler.kt` | Deteksi Windows Imaging Format (.wim) | `detect(stream)`, `WimInfo(isWim, sizeBytes, needsSplit)` |
 | `core/ImageSource.kt` | Sumber image + dekompresi `.gz`/`.zip` | `ImageSource(name, rawSize, openRaw)`, `.open()`, `.sizeBytes` (null jika terkompresi), `UnsupportedFormatException` |
