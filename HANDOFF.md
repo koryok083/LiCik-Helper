@@ -32,8 +32,7 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
 
 - Versi 0.1.0 (kerangka): tulis image mentah lewat USB OTG, dekompresi `.gz`/`.zip`, verifikasi SHA-256,
   pagar keselamatan, UI satu layar. Rencana: `docs/RENCANA.md`.
-- **Belum pernah dikompilasi.** Disusun tanpa akses jaringan; langkah pertama: jalankan GitHub Actions
-  atau `gradle test assembleDebug`, lalu perbaiki error kompilasi/versi dependensi jika ada.
+- **Build hijau (Actions).** Build pertama (test + APK debug) berhasil, patch `ImageWriterTest.setLength` → `RandomAccessFile`. Error kompilasi selesai.
 - Belum diuji di perangkat nyata (USB OTG, card reader).
 
 ## TODO berikutnya (urut)

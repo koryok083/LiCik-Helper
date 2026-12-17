@@ -10,6 +10,7 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 
 ### Diperbaiki
 - `MainViewModel`: inisialisasi USB tidak lagi di thread utama; perangkat selalu ditutup (juga saat gagal/dibatalkan); pesan "Dibatalkan".
+- ImageWriterTest: replace `File.setLength` → `RandomAccessFile.setLength`; unit test kompilasi hijau (2a88dd5)
 
 ### Ditambahkan
 - `PROMPT_AWAL.md` (kalimat pembuka agen kode dan agen chat), `scripts/make-context.sh` (membuat `dist/KONTEKS.md`), `scripts/apply-blocks.py` (menerapkan balasan agen chat ke proyek).

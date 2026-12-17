@@ -35,7 +35,7 @@ Alur data: `MainActivity` → `MainViewModel` → `ImageWriter` → `BlockDevice
 | `app/src/main/res/values{,-en}/strings.xml` | String (baru `app_name`) | — |
 | `build.gradle.kts`, `settings.gradle.kts`, `gradle.properties` | Build root | AGP 8.7.3, Kotlin 2.0.21 |
 | `app/build.gradle.kts` | Modul app | compileSdk 35, minSdk 26, Compose BOM 2024.10.01, libaums 0.10.0, signing via env |
-| `.github/workflows/build.yml` | CI: test + APK debug; tag `v*` → rilis | Gradle 8.10.2, JDK 17 |
+| `.github/workflows/build-ci.yml` | CI: test + APK debug; tag `v*` → rilis | Gradle 8.10.2, JDK 17, temurin |
 | `scripts/make-zip.sh` | Buat `dist/licik-helper.zip` | — |
 | `scripts/make-context.sh` | Gabung AGENTS+MAP+HANDOFF → `dist/KONTEKS.md` untuk agen chat | dipanggil `make-zip.sh` |
 | `scripts/apply-blocks.py` | Terapkan balasan agen chat (blok `=== FILE: ... ===`) ke proyek | `--dry-run` |
