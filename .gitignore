@@ -1,2 +1,6 @@
 dist/
 build/
+.gradle/
+local.properties
+
+build/
