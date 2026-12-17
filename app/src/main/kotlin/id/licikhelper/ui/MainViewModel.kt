@@ -195,6 +195,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             putExtra(WriteService.EXTRA_IMAGE_SIZE, size)
             putExtra(WriteService.EXTRA_IMAGE_NAME, name)
             putExtra(WriteService.EXTRA_DEVICE_INDEX, idx)
+            putExtra(WriteService.EXTRA_BACKEND, st.backend)
         }
         ContextCompat.startForegroundService(ctx, intent)
     }

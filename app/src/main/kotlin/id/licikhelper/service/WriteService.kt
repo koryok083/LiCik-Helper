@@ -180,6 +180,7 @@ class WriteService : Service() {
         const val EXTRA_IMAGE_SIZE = "image_size"
         const val EXTRA_IMAGE_NAME = "image_name"
         const val EXTRA_DEVICE_INDEX = "device_index"
+        const val EXTRA_BACKEND = "backend"
         const val EXTRA_PHASE = "phase"
         const val EXTRA_DONE_BYTES = "done_bytes"
         const val EXTRA_TOTAL_BYTES = "total_bytes"
