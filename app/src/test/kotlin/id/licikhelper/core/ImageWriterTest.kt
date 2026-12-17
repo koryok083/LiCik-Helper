@@ -6,10 +6,11 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.RandomAccessFile
 import java.util.zip.GZIPOutputStream
 
 class ImageWriterTest {
-    private fun tmp(size: Long = 0): File = File.createTempFile("blk", ".img").apply { deleteOnExit(); if (size > 0) setLength(size) }
+    private fun tmp(size: Long = 0): File = File.createTempFile("blk", ".img").apply { deleteOnExit(); if (size > 0) RandomAccessFile(this, "rw").use { it.setLength(size) } }
     private fun data(n: Int) = ByteArray(n) { (it * 31 + 7).toByte() }
 
     @Test fun writesAndVerifiesRawImage() = runBlocking {
