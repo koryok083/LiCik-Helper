@@ -16,11 +16,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          cache: 'gradle'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.10.2
+          cache-read-only: false
       - name: Unit test
-        run: gradle --no-daemon test
+        run: gradle --no-daemon test --refresh-dependencies
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
