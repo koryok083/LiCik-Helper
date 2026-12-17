@@ -44,6 +44,8 @@ data class UiState(
     val targets: List<UsbEntry> = emptyList(),
     val selected: Int = -1,
     val confirming: Boolean = false,
+    val targetFormat: String? = null,
+    val targetRemovable: Boolean? = null,
     val formatWarning: String? = null,
     val progress: Progress? = null,
     val message: String? = null,
@@ -171,18 +173,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         }
                     }
 
-                    val warning = device?.use { dev ->
+                    val (formatType, removable, warning) = device?.use { dev ->
                         val format = FormatDetector.detect(dev)
-                        when {
+                        val warn = when {
                             format.type == "FAT32" && format.maxFileSize != null && imageSize > format.maxFileSize ->
                                 "Target berformat FAT32 (batas 4GB). Image ${imageSize / 1024 / 1024 / 1024}GB tidak akan muat."
                             format.type == "unknown" ->
                                 "Format target tidak dikenali. Lanjutkan dengan hati-hati."
                             else -> null
                         }
-                    }
+                        Triple(format.type, dev.isRemovable, warn)
+                    } ?: Triple(null, null, null)
 
-                    _state.value = _state.value.copy(formatWarning = warning)
+                    _state.value = _state.value.copy(
+                        targetFormat = formatType,
+                        targetRemovable = removable,
+                        formatWarning = warning
+                    )
                 } catch (e: Exception) {
                     // Ignore format detection error
                 }

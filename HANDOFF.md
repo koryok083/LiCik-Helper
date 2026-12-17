@@ -30,14 +30,15 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
 
 ## Status
 
-## Status
-
 - **Versi 1.0.0** (rilis pertama): USB OTG, root backend (libsu 5.2.2), dekompresi `.gz`/`.zip`/`.xz`/`.zst`, verifikasi SHA-256, pagar keselamatan, UI satu layar, foreground service, konfirmasi long-press, deteksi partisi MBR/GPT, format detection (FAT32/NTFS/exFAT/ext4), ISO hybrid detection, WIM detection.
-- **Build hijau (Actions).** CI pass, unit test lolos.
 - **v1.5 selesai:** Root backend via libsu, UI selector USB/Root.
 - **v2.0 selesai:** Windows ISO/WIM support, format detection lengkap.
 - **Logging + sharing.** Write events dicatat ke file, bisa dibagikan via intent.
-- **v1.5: Root backend.** Libsu 5.2.2 integration, user dapat pilih USB OTG atau Root (Shizuku/su) di UI. JitPack repo dikonfigurasi.
+- **Bug fixes UI (sesi ini):**
+  - Tekan-tahan button: ganti ke Box+combinedClickable
+  - Format target & removable tampil di card 2
+  - Error message & log button ada di card 3
+  - Partisi detection fallback jika null
 - Belum diuji di perangkat nyata (USB OTG, card reader, root).
 
 ## TODO berikutnya (urut)

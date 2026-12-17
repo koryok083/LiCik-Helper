@@ -72,14 +72,18 @@ private fun Screen(vm: MainViewModel) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("1. Image", style = MaterialTheme.typography.titleMedium)
                 Text(s.imageName?.let { "$it (${s.imageSize?.let(::fmt) ?: "?"})" } ?: "Belum dipilih")
-                s.imagePartitions?.let { info ->
-                    Text("Skema: ${info.type}", style = MaterialTheme.typography.labelMedium)
-                    if (info.partitions.isNotEmpty()) {
-                        Text("Partisi:", style = MaterialTheme.typography.labelSmall)
-                        info.partitions.take(4).forEach { p ->
-                            Text("  #${p.index}: ${p.label ?: p.type} (${p.sizeLBA * 512 / 1024 / 1024} MB)", style = MaterialTheme.typography.bodySmall)
+                if (s.imageName != null) {
+                    s.imagePartitions?.let { info ->
+                        Text("Skema: ${info.type}", style = MaterialTheme.typography.labelMedium)
+                        if (info.partitions.isNotEmpty()) {
+                            Text("Partisi:", style = MaterialTheme.typography.labelSmall)
+                            info.partitions.take(4).forEach { p ->
+                                Text("  #${p.index}: ${p.label ?: p.type} (${p.sizeLBA * 512 / 1024 / 1024} MB)", style = MaterialTheme.typography.bodySmall)
+                            }
+                        } else {
+                            Text("Tidak ada partisi terdeteksi", style = MaterialTheme.typography.labelSmall)
                         }
-                    }
+                    } ?: Text("Mendeteksi partisi...", style = MaterialTheme.typography.labelSmall)
                 }
                 s.isoInfo?.let { iso ->
                     Text("ISO: ${iso.label ?: "Tanpa label"}", style = MaterialTheme.typography.labelMedium)
@@ -108,6 +112,12 @@ private fun Screen(vm: MainViewModel) {
                         RadioButton(selected = i == s.selected, onClick = { vm.select(i) })
                         Text(t.label, Modifier.padding(top = 12.dp))
                     }
+                }
+                s.targetFormat?.let { fmt ->
+                    Text("Format: $fmt", style = MaterialTheme.typography.labelMedium)
+                }
+                s.targetRemovable?.let { rem ->
+                    Text(if (rem) "✓ Removable" else "✗ Internal storage (tidak aman)", style = MaterialTheme.typography.labelSmall)
                 }
                 OutlinedButton(onClick = vm::refresh, enabled = !s.busy) { Text("Deteksi ulang") }
             }
@@ -144,6 +154,7 @@ private fun Screen(vm: MainViewModel) {
                         text = "Tulis (tekan tahan)"
                     )
                     if (s.busy) OutlinedButton(onClick = vm::cancelWrite) { Text("Batal") }
+                    OutlinedButton(onClick = vm::shareLogs) { Text("Bagikan log") }
                 }
             }
         }
@@ -164,16 +175,21 @@ private fun Screen(vm: MainViewModel) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun LongPressButton(onClick: () -> Unit, enabled: Boolean, text: String) {
-    Button(
-        onClick = {},
-        enabled = enabled,
-        modifier = Modifier.combinedClickable(
-            enabled = enabled,
-            onClick = {},
-            onLongClick = onClick
-        )
+    Box(
+        modifier = Modifier
+            .clip(MaterialTheme.shapes.small)
+            .background(if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
+            .combinedClickable(
+                enabled = enabled,
+                onClick = {},
+                onLongClick = onClick
+            )
+            .padding(horizontal = 24.dp, vertical = 10.dp)
     ) {
-        Text(text)
+        Text(
+            text,
+            color = if (enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        )
     }
 }
 

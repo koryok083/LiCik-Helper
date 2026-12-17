@@ -3,6 +3,17 @@
 Format: [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), versi mengikuti `versionName` di `app/build.gradle.kts`.
 Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pindahkan ke versi baru saat rilis.
 
+## Belum dirilis
+
+### Diperbaiki
+- Tekan-tahan button tidak jalan: LongPressButton ganti dari Button ke Box+combinedClickable (primary onClick empty)
+- Format target (FAT32/NTFS/exFAT/ext4) tidak tampil: tambah `targetFormat` & `targetRemovable` ke UiState (MainViewModel.kt), tampilkan di card 2 (MainActivity.kt)
+- Removable check tidak tampil: tampilkan "✓ Removable" atau "✗ Internal storage (tidak aman)"
+- Error message tidak muncul: tambah tampilan `s.message` di card 3
+- Button bagikan log tidak ada: tambah button "Bagikan log" di card 3
+- Partisi tidak muncul: tambah fallback "Mendeteksi partisi..." & "Tidak ada partisi terdeteksi" (MainActivity.kt line ~131)
+- Select target: deteksi format & removable saat user pilih device (MainViewModel.kt line ~162)
+
 ## [1.0.0] - 2026-12-17
 
 Rilis pertama: USB OTG, root backend, dekompresi, verifikasi SHA-256, Windows ISO/WIM support.
