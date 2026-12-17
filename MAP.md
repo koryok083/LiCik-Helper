@@ -29,6 +29,7 @@ Alur data: `MainActivity` → `MainViewModel` → `ImageWriter` → `BlockDevice
 | `core/PartitionDetector.kt` | Parse MBR/GPT dari image | `detect(stream)`, `PartitionInfo(type, partitions)` |
 | `core/FormatDetector.kt` | Deteksi filesystem target (FAT32/NTFS/ext4) | `detect(device)`, `FormatInfo(type, maxFileSize)` |
 | `core/IsoExtractor.kt` | Deteksi hybrid ISO (Windows installer) | `detect(stream)`, `IsoInfo(isHybrid, isMbr, label, bootable)` |
+| `core/WimHandler.kt` | Deteksi Windows Imaging Format (.wim) | `detect(stream)`, `WimInfo(isWim, sizeBytes, needsSplit)` |
 | `core/ImageSource.kt` | Sumber image + dekompresi `.gz`/`.zip` | `ImageSource(name, rawSize, openRaw)`, `.open()`, `.sizeBytes` (null jika terkompresi), `UnsupportedFormatException` |
 | `core/ImageWriter.kt` | Tulis → padding blok → verifikasi SHA-256 | `ImageWriter(chunkSize=4MiB).write(source, target, confirmedId, confirmedSize, verify): Flow<Progress>`; `Progress(phase,doneBytes,totalBytes,bytesPerSecond,sha256)`; `Phase{WRITING,VERIFYING,DONE}` |
 | `usb/UsbBlockDevice.kt` | Backend non-root via libaums | `UsbBlockDevice(msd, driver, usbDevice)` |

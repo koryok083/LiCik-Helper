@@ -56,6 +56,7 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
 
 ## Riwayat
 
+- 2026-12-17 19:06: WIM detection untuk Windows installer - deteksi >4GB, tampilkan split warning. Commit `e6896c3`.
 - 2026-12-17 18:59: fix IsoExtractor charset API - gunakan String(bytes, charset). Commit `bd0c970`.
 - 2026-12-17 18:51: ISO detection (hybrid ISO + Windows installer support, v2.0 start). Commit `2ecbf69`.
 - 2026-12-17: fix MainActivity Card API - gunakan Material3 CardDefaults.cardColors. Commit `39d1f33`.

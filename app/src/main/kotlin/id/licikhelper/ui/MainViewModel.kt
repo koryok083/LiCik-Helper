@@ -173,9 +173,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
                     val warning = device?.use { dev ->
                         val format = FormatDetector.detect(dev)
-                        if (format.type == "FAT32" && format.maxFileSize != null && imageSize > format.maxFileSize) {
-                            "Target berformat FAT32 (batas 4GB). Image ${imageSize / 1024 / 1024 / 1024}GB tidak akan muat."
-                        } else null
+                        when {
+                            format.type == "FAT32" && format.maxFileSize != null && imageSize > format.maxFileSize ->
+                                "Target berformat FAT32 (batas 4GB). Image ${imageSize / 1024 / 1024 / 1024}GB tidak akan muat."
+                            format.type == "unknown" ->
+                                "Format target tidak dikenali. Lanjutkan dengan hati-hati."
+                            else -> null
+                        }
                     }
 
                     _state.value = _state.value.copy(formatWarning = warning)

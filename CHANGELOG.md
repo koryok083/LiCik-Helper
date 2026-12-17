@@ -9,6 +9,7 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 - Nama proyek menjadi **LiCik-Helper**; paket/applicationId menjadi `id.licikhelper`; zip menjadi `dist/licik-helper.zip`.
 
 ### Ditambahkan
+- WimHandler: deteksi Windows Imaging Format (install.wim), ukuran, warning jika >4GB split diperlukan (e6896c3)
 - IsoExtractor: deteksi hybrid ISO (MBR + ISO9660), label volume, bootable flag - support Windows installer (2ecbf69)
 - FormatDetector: deteksi FAT32 target, warning jika image >4GB (fdbc1be)
 
