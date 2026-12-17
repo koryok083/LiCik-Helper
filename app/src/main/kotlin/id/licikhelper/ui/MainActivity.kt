@@ -6,6 +6,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -81,7 +83,11 @@ private fun Screen(vm: MainViewModel) {
                 }
                 s.message?.let { Text(it) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = vm::askConfirm, enabled = ready) { Text("Tulis") }
+                    LongPressButton(
+                        onClick = vm::askConfirm,
+                        enabled = ready,
+                        text = "Tulis (tekan tahan)"
+                    )
                     if (s.busy) OutlinedButton(onClick = vm::cancelWrite) { Text("Batal") }
                 }
             }
@@ -97,6 +103,22 @@ private fun Screen(vm: MainViewModel) {
             confirmButton = { TextButton(onClick = vm::startWrite) { Text("Tulis sekarang") } },
             dismissButton = { TextButton(onClick = vm::cancelConfirm) { Text("Batal") } },
         )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun LongPressButton(onClick: () -> Unit, enabled: Boolean, text: String) {
+    Button(
+        onClick = {},
+        enabled = enabled,
+        modifier = Modifier.combinedClickable(
+            enabled = enabled,
+            onClick = {},
+            onLongClick = onClick
+        )
+    ) {
+        Text(text)
     }
 }
 
