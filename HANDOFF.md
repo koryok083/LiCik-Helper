@@ -56,6 +56,7 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
 
 ## Riwayat
 
+- 2026-12-17: fix 4 compilation error (RootBlockDevice read signature, shell `\$NF` escape, `return@launch` di withContext, MainViewModel.select). Commit `c6bddcd`.
 - 2026-12-17: fix libsu dependency version 5.2.3→5.2.2 (versi 5.2.3 tidak tersedia di GitHub releases). Commit `a64b7a3`.
 - 2026-12-17: proyek diganti nama menjadi LiCik-Helper (paket `id.licikhelper`, zip `licik-helper.zip`). Belum dikompilasi.
 - 2026-12-17: telaah statis kode (tanpa kompilasi); perbaiki MainViewModel: init USB pindah ke Dispatchers.IO, perangkat selalu ditutup di finally, pembatalan ditangani. Build belum dijalankan.

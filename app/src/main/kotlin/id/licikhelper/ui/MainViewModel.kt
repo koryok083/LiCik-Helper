@@ -13,6 +13,7 @@ import android.provider.OpenableColumns
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import id.licikhelper.core.FormatDetector
 import id.licikhelper.core.LogWriter
 import id.licikhelper.core.Phase
 import id.licikhelper.core.PartitionDetector
@@ -38,6 +39,7 @@ data class UiState(
     val targets: List<UsbEntry> = emptyList(),
     val selected: Int = -1,
     val confirming: Boolean = false,
+    val formatWarning: String? = null,
     val progress: Progress? = null,
     val message: String? = null,
     val busy: Boolean = false,
@@ -143,6 +145,36 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun select(index: Int) {
         _state.value = _state.value.copy(selected = index)
+
+        // Deteksi format target
+        val target = _state.value.targets.getOrNull(index)
+        val imageSize = _state.value.imageSize
+        if (target != null && imageSize != null) {
+            viewModelScope.launch(Dispatchers.IO) {
+                try {
+                    val device = when (_state.value.backend) {
+                        "root" -> id.licikhelper.root.RootBlockDevice.listDevices().getOrNull(index)
+                        else -> {
+                            val msd = UsbMassStorageDevice.getMassStorageDevices(app).getOrNull(index)
+                            msd?.let { UsbBlockDevice.open(it) }
+                        }
+                    }
+
+                    val warning = device?.use { dev ->
+                        val format = FormatDetector.detect(dev)
+                        if (format.type == "FAT32" && format.maxFileSize != null && imageSize > format.maxFileSize) {
+                            "Target berformat FAT32 (batas 4GB). Image ${imageSize / 1024 / 1024 / 1024}GB tidak akan muat."
+                        } else null
+                    }
+
+                    _state.value = _state.value.copy(formatWarning = warning)
+                } catch (e: Exception) {
+                    // Ignore format detection error
+                }
+            }
+        } else {
+            _state.value = _state.value.copy(formatWarning = null)
+        }
     }
 
     fun refreshRoot() {

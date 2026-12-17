@@ -99,6 +99,15 @@ private fun Screen(vm: MainViewModel) {
             }
         }
 
+        s.formatWarning?.let { warning ->
+            Card(Modifier.fillMaxWidth(), backgroundColor = MaterialTheme.colorScheme.errorContainer) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("⚠️ Peringatan", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
+                    Text(warning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer)
+                }
+            }
+        }
+
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("3. Tulis", style = MaterialTheme.typography.titleMedium)

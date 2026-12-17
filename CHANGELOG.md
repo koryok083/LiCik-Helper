@@ -9,6 +9,7 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 - Nama proyek menjadi **LiCik-Helper**; paket/applicationId menjadi `id.licikhelper`; zip menjadi `dist/licik-helper.zip`.
 
 ### Diperbaiki
+- Kompilasi: RootBlockDevice.read return Unit (bukan Int), shell escape `\$NF`, `return@launch` di withContext diganti null check, MainViewModel.select() ditambahkan (c6bddcd)
 - Libsu dependency: gunakan versi 5.2.2 (versi 5.2.3 tidak ada di GitHub releases) (a64b7a3)
 - JitPack repository ditambahkan ke `settings.gradle.kts` untuk resolve libsu (80d7289)
 - `MainViewModel`: inisialisasi USB tidak lagi di thread utama; perangkat selalu ditutup (juga saat gagal/dibatalkan); pesan "Dibatalkan".
