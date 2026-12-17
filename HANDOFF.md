@@ -34,16 +34,19 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
   pagar keselamatan, UI satu layar. Rencana: `docs/RENCANA.md`.
 - **Build hijau (Actions).** Build pertama (test + APK debug) berhasil, patch `ImageWriterTest.setLength` → `RandomAccessFile`. Error kompilasi selesai.
 - **Foreground service aktif.** `WriteService` tipe `connectedDevice` menangani penulisan, tetap hidup saat layar mati.
+- **Konfirmasi tekan-tahan.** Tombol "Tulis" berubah long-press untuk mencegah aksi tidak sengaja.
+- **Deteksi partisi.** Parse MBR/GPT dari image, tampilkan skema dan daftar partisi di UI.
 - Belum diuji di perangkat nyata (USB OTG, card reader).
 
 ## TODO berikutnya (urut)
 
 1. ✅ Pastikan build hijau di Actions; perbaiki error. (c78772f, 2a88dd5)
 2. ✅ Foreground service tipe `connectedDevice` agar penulisan tidak terhenti saat layar mati. (c47d736)
-3. Konfirmasi tekan-tahan, deteksi jenis image dan skema partisi, tampilan isi partisi target.
-4. Dekompresi `.xz` dan `.zst` (pustaka JVM murni atau NDK).
-5. Riwayat dan log yang bisa dibagikan; penanganan kabel tercabut dan baterai lemah.
-6. Versi 1.5: backend root (libsu), format FAT32/exFAT, backup ke image. Versi 2.0: ISO Windows.
+3. ✅ Konfirmasi tekan-tahan, deteksi jenis image dan skema partisi. (44f8beb, b7a1d2e)
+4. ⏳ Tampilan isi partisi target (read target device partitions) — kompleks, butuh akses perangkat hidup.
+5. Dekompresi `.xz` dan `.zst` (pustaka JVM murni atau NDK).
+6. Riwayat dan log yang bisa dibagikan; penanganan kabel tercabut dan baterai lemah.
+7. Versi 1.5: backend root (libsu), format FAT32/exFAT, backup ke image. Versi 2.0: ISO Windows.
 
 ## Riwayat
 

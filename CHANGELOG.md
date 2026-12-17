@@ -14,8 +14,8 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 
 ### Ditambahkan
 - Foreground service `WriteService` tipe `connectedDevice`: penulisan tetap berjalan saat layar mati (c47d736)
-- `PROMPT_AWAL.md` (kalimat pembuka agen kode dan agen chat), `scripts/make-context.sh` (membuat `dist/KONTEKS.md`), `scripts/apply-blocks.py` (menerapkan balasan agen chat ke proyek).
-- `AGENTS.md`, `CLAUDE.md`, `MAP.md`, `CHANGELOG.md`, dan `scripts/check-map.sh` agar agen AI langsung ke poin utama tanpa scan direktori.
+- Long-press confirmation pada tombol "Tulis" (44f8beb)
+- Partition detection (MBR/GPT): parse dan tampilkan skema + daftar partisi dari image (b7a1d2e)
 
 ## [0.1.0] - 2026-12-17
 

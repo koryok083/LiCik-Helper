@@ -25,6 +25,7 @@ Alur data: `MainActivity` → `MainViewModel` → `ImageWriter` → `BlockDevice
 | `core/BlockDevice.kt` | Antarmuka perangkat blok | `id, displayName, sizeBytes, blockSize, isRemovable, read(offset,buf,len), write(...), flush(), close()`; offset/len kelipatan `blockSize` |
 | `core/FileBlockDevice.kt` | Perangkat tiruan berbasis file (test/backup) | `FileBlockDevice(file, sizeBytes, blockSize=512, isRemovable=true)` |
 | `core/SafetyGuard.kt` | Pagar keselamatan | `check(target, imageSize?)`, `recheck(target, confirmedId, confirmedSize)`, `SafetyException` |
+| `core/PartitionDetector.kt` | Parse MBR/GPT dari image | `detect(stream)`, `PartitionInfo(type, partitions)` |
 | `core/ImageSource.kt` | Sumber image + dekompresi `.gz`/`.zip` | `ImageSource(name, rawSize, openRaw)`, `.open()`, `.sizeBytes` (null jika terkompresi), `UnsupportedFormatException` |
 | `core/ImageWriter.kt` | Tulis → padding blok → verifikasi SHA-256 | `ImageWriter(chunkSize=4MiB).write(source, target, confirmedId, confirmedSize, verify): Flow<Progress>`; `Progress(phase,doneBytes,totalBytes,bytesPerSecond,sha256)`; `Phase{WRITING,VERIFYING,DONE}` |
 | `usb/UsbBlockDevice.kt` | Backend non-root via libaums | `UsbBlockDevice(msd, driver, usbDevice)` |
@@ -38,6 +39,7 @@ Alur data: `MainActivity` → `MainViewModel` → `ImageWriter` → `BlockDevice
 | `app/build.gradle.kts` | Modul app | compileSdk 35, minSdk 26, Compose BOM 2024.10.01, libaums 0.10.0, signing via env |
 | `.github/workflows/build-ci.yml` | CI: test + APK debug; tag `v*` → rilis | Gradle 8.10.2, JDK 17, temurin |
 | `scripts/make-zip.sh` | Buat `dist/licik-helper.zip` | — |
+| `scripts/setup-android-sdk.sh` | Setup Android SDK lokal untuk build (JDK + cmdline-tools) | JAVA_HOME, ANDROID_HOME, sdkmanager |
 | `scripts/make-context.sh` | Gabung AGENTS+MAP+HANDOFF → `dist/KONTEKS.md` untuk agen chat | dipanggil `make-zip.sh` |
 | `scripts/apply-blocks.py` | Terapkan balasan agen chat (blok `=== FILE: ... ===`) ke proyek | `--dry-run` |
 | `PROMPT_AWAL.md` | Kalimat pembuka siap salin: agen kode dan agen chat (Gemini) | — |
