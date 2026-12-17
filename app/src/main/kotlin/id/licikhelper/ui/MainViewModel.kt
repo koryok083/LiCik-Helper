@@ -13,6 +13,7 @@ import android.provider.OpenableColumns
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import id.licikhelper.core.LogWriter
 import id.licikhelper.core.Phase
 import id.licikhelper.core.PartitionDetector
 import id.licikhelper.core.PartitionInfo
@@ -139,6 +140,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun cancelWrite() {
         val ctx = getApplication<Application>()
         ctx.startService(Intent(ctx, WriteService::class.java).setAction(WriteService.ACTION_CANCEL_WRITE))
+    }
+
+    fun shareLogs() {
+        val ctx = getApplication<Application>()
+        val logs = LogWriter(ctx).getAllLogs()
+        if (logs.isEmpty()) {
+            _state.value = _state.value.copy(message = "Belum ada log.")
+            return
+        }
+
+        val latestLog = logs.maxByOrNull { it.lastModified() } ?: return
+        val content = latestLog.readText()
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "LiCik-Helper Log - ${latestLog.name}")
+            putExtra(Intent.EXTRA_TEXT, content)
+        }
+        ctx.startActivity(Intent.createChooser(shareIntent, "Bagikan log"))
     }
 
     fun startWrite() {

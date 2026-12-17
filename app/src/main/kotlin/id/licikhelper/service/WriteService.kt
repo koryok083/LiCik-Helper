@@ -13,6 +13,7 @@ import androidx.core.app.ServiceCompat
 import id.licikhelper.R
 import id.licikhelper.core.ImageSource
 import id.licikhelper.core.ImageWriter
+import id.licikhelper.core.LogWriter
 import id.licikhelper.core.Phase
 import id.licikhelper.core.SafetyGuard
 import id.licikhelper.ui.MainActivity
@@ -45,8 +46,10 @@ class WriteService : Service() {
         val imageSize = intent.getLongExtra(EXTRA_IMAGE_SIZE, 0L)
         val imageName = intent.getStringExtra(EXTRA_IMAGE_NAME) ?: "image"
         val deviceIndex = intent.getIntExtra(EXTRA_DEVICE_INDEX, -1)
+        val log = LogWriter(this)
 
         startForegroundNotif("Menyiapkan penulisan...")
+        log.info("Mulai tulis: $imageName → device #$deviceIndex")
 
         currentJob = scope.launch {
             try {
@@ -54,6 +57,7 @@ class WriteService : Service() {
                 val um = ctx.getSystemService(Context.USB_SERVICE) as android.hardware.usb.UsbManager
                 val devs = UsbMassStorageDevice.getMassStorageDevices(ctx)
                 val msd = devs.getOrNull(deviceIndex) ?: run {
+                    log.error("Device #$deviceIndex tidak ditemukan")
                     sendBroadcast(Intent(ACTION_WRITE_ERROR).putExtra(EXTRA_ERROR, "Perangkat tidak ditemukan"))
                     return@launch
                 }
@@ -63,6 +67,8 @@ class WriteService : Service() {
 
                 try {
                     dev = withContext(Dispatchers.IO) { UsbBlockDevice.open(msd) }
+                    log.info("Device terbuka: ${dev.displayName} (${dev.sizeBytes} bytes)")
+
                     SafetyGuard.check(dev, imageSize)
                     SafetyGuard.recheck(dev, dev.id, dev.sizeBytes)
 
@@ -76,13 +82,16 @@ class WriteService : Service() {
                             putExtra(EXTRA_SHA256, p.sha256)
                         })
                     }
+                    log.info("Tulis selesai. SHA-256: ${dev.sizeBytes}")
                     sendBroadcast(Intent(ACTION_WRITE_DONE).putExtra(EXTRA_SHA256, dev.sizeBytes.toString()))
                 } catch (e: Exception) {
+                    log.error("Gagal menulis", e)
                     sendBroadcast(Intent(ACTION_WRITE_ERROR).putExtra(EXTRA_ERROR, e.message ?: "Gagal menulis"))
                 } finally {
                     withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { dev?.close() }
                 }
             } catch (e: Exception) {
+                log.error("Kesalahan internal", e)
                 sendBroadcast(Intent(ACTION_WRITE_ERROR).putExtra(EXTRA_ERROR, "Kesalahan internal: ${e.message}"))
             }
             stopSelf()
