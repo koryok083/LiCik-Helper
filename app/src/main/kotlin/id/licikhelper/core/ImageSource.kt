@@ -1,14 +1,16 @@
 package id.licikhelper.core
 
+import com.github.luben.zstd.ZstdInputStream
 import java.io.InputStream
 import java.util.zip.GZIPInputStream
 import java.util.zip.ZipInputStream
+import org.tukaani.xz.XZInputStream
 
 class UnsupportedFormatException(message: String) : Exception(message)
 
 /**
  * Sumber image. [rawSize] = ukuran file di disk; [sizeBytes] = ukuran setelah dekompresi
- * jika diketahui (null untuk gz/zip karena belum diketahui sebelum dibaca).
+ * jika diketahui (null untuk gz/zip/xz/zst karena belum diketahui sebelum dibaca).
  */
 class ImageSource(
     val name: String,
@@ -17,14 +19,14 @@ class ImageSource(
 ) {
     private val lower = name.lowercase()
 
-    val isCompressed: Boolean get() = lower.endsWith(".gz") || lower.endsWith(".zip")
+    val isCompressed: Boolean get() = lower.endsWith(".gz") || lower.endsWith(".zip") || lower.endsWith(".xz") || lower.endsWith(".zst")
     val sizeBytes: Long? get() = if (isCompressed) null else rawSize
 
     fun open(): InputStream = when {
         lower.endsWith(".gz") -> GZIPInputStream(openRaw(), 1 shl 16)
         lower.endsWith(".zip") -> firstFileOfZip(openRaw())
-        lower.endsWith(".xz") || lower.endsWith(".zst") ->
-            throw UnsupportedFormatException("Format .xz/.zst belum didukung (rencana versi 1.0 final).")
+        lower.endsWith(".xz") -> XZInputStream(openRaw())
+        lower.endsWith(".zst") -> ZstdInputStream(openRaw())
         else -> openRaw()
     }
 
