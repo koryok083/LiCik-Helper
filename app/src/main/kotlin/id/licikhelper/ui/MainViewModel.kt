@@ -13,17 +13,12 @@ import android.provider.OpenableColumns
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import id.licikhelper.core.ImageSource
-import id.licikhelper.core.ImageWriter
 import id.licikhelper.core.Phase
 import id.licikhelper.core.Progress
-import id.licikhelper.usb.UsbBlockDevice
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import id.licikhelper.service.WriteService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import me.jahnen.libaums.core.UsbMassStorageDevice
 
 data class UsbEntry(val msd: UsbMassStorageDevice, val label: String)
@@ -31,6 +26,7 @@ data class UsbEntry(val msd: UsbMassStorageDevice, val label: String)
 data class UiState(
     val imageName: String? = null,
     val imageSize: Long? = null,
+    val imageUri: Uri? = null,
     val targets: List<UsbEntry> = emptyList(),
     val selected: Int = -1,
     val confirming: Boolean = false,
@@ -43,18 +39,51 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
 
-    private var source: ImageSource? = null
-    private var job: Job? = null
     private val action = "id.licikhelper.USB_PERMISSION"
 
-    private val receiver = object : BroadcastReceiver() {
+    private val usbReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) { refresh() }
+    }
+
+    private val writeReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            when (i.action) {
+                WriteService.ACTION_WRITE_PROGRESS -> {
+                    val phase = Phase.valueOf(i.getStringExtra(WriteService.EXTRA_PHASE) ?: "WRITING")
+                    val done = i.getLongExtra(WriteService.EXTRA_DONE_BYTES, 0)
+                    val total = i.getLongExtra(WriteService.EXTRA_TOTAL_BYTES, 0)
+                    val bps = i.getLongExtra(WriteService.EXTRA_BPS, 0)
+                    val sha256 = i.getStringExtra(WriteService.EXTRA_SHA256)
+                    _state.value = _state.value.copy(
+                        progress = Progress(phase, done, total, bps, sha256),
+                        busy = phase != Phase.DONE
+                    )
+                }
+                WriteService.ACTION_WRITE_DONE -> {
+                    val sha256 = i.getStringExtra(WriteService.EXTRA_SHA256) ?: ""
+                    _state.value = _state.value.copy(
+                        busy = false,
+                        message = "Berhasil. SHA-256: $sha256"
+                    )
+                }
+                WriteService.ACTION_WRITE_ERROR -> {
+                    val error = i.getStringExtra(WriteService.EXTRA_ERROR) ?: "Gagal"
+                    _state.value = _state.value.copy(busy = false, message = error)
+                }
+            }
+        }
     }
 
     init {
         ContextCompat.registerReceiver(
-            app, receiver, IntentFilter(action), ContextCompat.RECEIVER_NOT_EXPORTED,
+            app, usbReceiver, IntentFilter(action), ContextCompat.RECEIVER_NOT_EXPORTED,
         )
+        val writeFilter = IntentFilter().apply {
+            addAction(WriteService.ACTION_WRITE_PROGRESS)
+            addAction(WriteService.ACTION_WRITE_DONE)
+            addAction(WriteService.ACTION_WRITE_ERROR)
+        }
+        ContextCompat.registerReceiver(app, writeReceiver, writeFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
         refresh()
     }
 
@@ -68,8 +97,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 c.getColumnIndex(OpenableColumns.SIZE).takeIf { it >= 0 }?.let { size = c.getLong(it) }
             }
         }
-        source = ImageSource(name, size) { ctx.contentResolver.openInputStream(uri)!! }
-        _state.value = _state.value.copy(imageName = name, imageSize = source!!.sizeBytes ?: size, message = null)
+        _state.value = _state.value.copy(imageName = name, imageSize = size, imageUri = uri, message = null)
     }
 
     fun refresh() {
@@ -91,38 +119,35 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun select(i: Int) { _state.value = _state.value.copy(selected = i) }
     fun askConfirm() { _state.value = _state.value.copy(confirming = true) }
     fun cancelConfirm() { _state.value = _state.value.copy(confirming = false) }
-    fun cancelWrite() { job?.cancel() }
+    fun cancelWrite() {
+        val ctx = getApplication<Application>()
+        ctx.startService(Intent(ctx, WriteService::class.java).setAction(WriteService.ACTION_CANCEL_WRITE))
+    }
 
     fun startWrite() {
         val st = _state.value
-        val src = source ?: return
-        val entry = st.targets.getOrNull(st.selected) ?: return
+        val uri = st.imageUri ?: return
+        val size = st.imageSize ?: 0L
+        val name = st.imageName ?: "image"
+        val idx = st.selected
+        if (idx < 0 || idx >= st.targets.size) return
+
         _state.value = st.copy(confirming = false, busy = true, message = null, progress = null)
-        job = viewModelScope.launch {
-            var dev: UsbBlockDevice? = null
-            try {
-                // I/O USB tidak boleh di thread utama.
-                dev = withContext(Dispatchers.IO) { UsbBlockDevice.open(entry.msd) }
-                ImageWriter().write(src, dev, dev.id, dev.sizeBytes)
-                    .collect { p ->
-                        _state.value = _state.value.copy(
-                            progress = p,
-                            busy = p.phase != Phase.DONE,
-                            message = if (p.phase == Phase.DONE) "Berhasil. SHA-256: ${p.sha256}" else null,
-                        )
-                    }
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                _state.value = _state.value.copy(busy = false, message = "Dibatalkan.")
-                throw e
-            } catch (e: Exception) {
-                _state.value = _state.value.copy(busy = false, message = "Gagal: ${e.message}")
-            } finally {
-                withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { dev?.close() }
-            }
+
+        val ctx = getApplication<Application>()
+        val intent = Intent(ctx, WriteService::class.java).apply {
+            action = WriteService.ACTION_START_WRITE
+            putExtra(WriteService.EXTRA_IMAGE_URI, uri)
+            putExtra(WriteService.EXTRA_IMAGE_SIZE, size)
+            putExtra(WriteService.EXTRA_IMAGE_NAME, name)
+            putExtra(WriteService.EXTRA_DEVICE_INDEX, idx)
         }
+        ContextCompat.startForegroundService(ctx, intent)
     }
 
     override fun onCleared() {
-        getApplication<Application>().unregisterReceiver(receiver)
+        val app = getApplication<Application>()
+        app.unregisterReceiver(usbReceiver)
+        app.unregisterReceiver(writeReceiver)
     }
 }

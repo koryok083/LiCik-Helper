@@ -1,0 +1,171 @@
+package id.licikhelper.service
+
+import android.app.ForegroundStartNotAllowedException
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import id.licikhelper.R
+import id.licikhelper.core.ImageSource
+import id.licikhelper.core.ImageWriter
+import id.licikhelper.core.Phase
+import id.licikhelper.core.SafetyGuard
+import id.licikhelper.ui.MainActivity
+import id.licikhelper.usb.UsbBlockDevice
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import me.jahnen.libaums.core.UsbMassStorageDevice
+
+class WriteService : Service() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var currentJob: kotlinx.coroutines.Job? = null
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val action = intent?.action ?: return START_NOT_STICKY
+        when (action) {
+            ACTION_START_WRITE -> handleStartWrite(intent)
+            ACTION_CANCEL_WRITE -> handleCancelWrite()
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun handleStartWrite(intent: Intent) {
+        val imageUri = intent.getParcelableExtra<android.net.Uri>(EXTRA_IMAGE_URI) ?: return
+        val imageSize = intent.getLongExtra(EXTRA_IMAGE_SIZE, 0L)
+        val imageName = intent.getStringExtra(EXTRA_IMAGE_NAME) ?: "image"
+        val deviceIndex = intent.getIntExtra(EXTRA_DEVICE_INDEX, -1)
+
+        startForegroundNotif("Menyiapkan penulisan...")
+
+        currentJob = scope.launch {
+            try {
+                val ctx = this@WriteService
+                val um = ctx.getSystemService(Context.USB_SERVICE) as android.hardware.usb.UsbManager
+                val devs = UsbMassStorageDevice.getMassStorageDevices(ctx)
+                val msd = devs.getOrNull(deviceIndex) ?: run {
+                    sendBroadcast(Intent(ACTION_WRITE_ERROR).putExtra(EXTRA_ERROR, "Perangkat tidak ditemukan"))
+                    return@launch
+                }
+
+                val source = ImageSource(imageName, imageSize) { ctx.contentResolver.openInputStream(imageUri)!! }
+                var dev: UsbBlockDevice? = null
+
+                try {
+                    dev = withContext(Dispatchers.IO) { UsbBlockDevice.open(msd) }
+                    SafetyGuard.check(dev, imageSize)
+                    SafetyGuard.recheck(dev, dev.id, dev.sizeBytes)
+
+                    ImageWriter().write(source, dev, dev.id, dev.sizeBytes).collect { p ->
+                        updateNotif(p)
+                        sendBroadcast(Intent(ACTION_WRITE_PROGRESS).apply {
+                            putExtra(EXTRA_PHASE, p.phase.name)
+                            putExtra(EXTRA_DONE_BYTES, p.doneBytes)
+                            putExtra(EXTRA_TOTAL_BYTES, p.totalBytes)
+                            putExtra(EXTRA_BPS, p.bytesPerSecond)
+                            putExtra(EXTRA_SHA256, p.sha256)
+                        })
+                    }
+                    sendBroadcast(Intent(ACTION_WRITE_DONE).putExtra(EXTRA_SHA256, dev.sizeBytes.toString()))
+                } catch (e: Exception) {
+                    sendBroadcast(Intent(ACTION_WRITE_ERROR).putExtra(EXTRA_ERROR, e.message ?: "Gagal menulis"))
+                } finally {
+                    withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { dev?.close() }
+                }
+            } catch (e: Exception) {
+                sendBroadcast(Intent(ACTION_WRITE_ERROR).putExtra(EXTRA_ERROR, "Kesalahan internal: ${e.message}"))
+            }
+            stopSelf()
+        }
+    }
+
+    private fun handleCancelWrite() {
+        currentJob?.cancel()
+        stopSelf()
+    }
+
+    private fun startForegroundNotif(text: String) {
+        ensureNotifChannel()
+        val notif = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle("LiCik-Helper")
+            .setContentText(text)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentIntent(
+                PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            )
+            .addAction(0, "Batal", PendingIntent.getService(this, 1, Intent(this, WriteService::class.java).setAction(ACTION_CANCEL_WRITE), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            .build()
+        try {
+            if (Build.VERSION.SDK_INT >= 31) {
+                startForeground(NOTIF_ID, notif, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+            } else {
+                startForeground(NOTIF_ID, notif)
+            }
+        } catch (e: ForegroundStartNotAllowedException) {
+            // Fallback untuk SDK < 31 atau batasan OS
+            startForeground(NOTIF_ID, notif)
+        }
+    }
+
+    private fun updateNotif(p: id.licikhelper.core.Progress) {
+        ensureNotifChannel()
+        val pct = if (p.totalBytes > 0) (p.doneBytes * 100 / p.totalBytes).toInt() else 0
+        val text = "${p.phase.name}: $pct% (${p.bytesPerSecond / 1024 / 1024} MB/s)"
+        val notif = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle("LiCik-Helper")
+            .setContentText(text)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setProgress(100, pct, false)
+            .setOngoing(true)
+            .build()
+        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(NOTIF_ID, notif)
+    }
+
+    private fun ensureNotifChannel() {
+        if (Build.VERSION.SDK_INT < 26) return
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (nm.getNotificationChannel(CHANNEL_ID) == null) {
+            nm.createNotificationChannel(
+                NotificationChannel(CHANNEL_ID, "Penulisan Image", NotificationManager.IMPORTANCE_LOW)
+            )
+        }
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        super.onDestroy()
+    }
+
+    companion object {
+        const val CHANNEL_ID = "write_service"
+        const val NOTIF_ID = 42
+        const val ACTION_START_WRITE = "id.licikhelper.action.START_WRITE"
+        const val ACTION_CANCEL_WRITE = "id.licikhelper.action.CANCEL_WRITE"
+        const val ACTION_WRITE_PROGRESS = "id.licikhelper.action.WRITE_PROGRESS"
+        const val ACTION_WRITE_DONE = "id.licikhelper.action.WRITE_DONE"
+        const val ACTION_WRITE_ERROR = "id.licikhelper.action.WRITE_ERROR"
+        const val EXTRA_IMAGE_URI = "image_uri"
+        const val EXTRA_IMAGE_SIZE = "image_size"
+        const val EXTRA_IMAGE_NAME = "image_name"
+        const val EXTRA_DEVICE_INDEX = "device_index"
+        const val EXTRA_PHASE = "phase"
+        const val EXTRA_DONE_BYTES = "done_bytes"
+        const val EXTRA_TOTAL_BYTES = "total_bytes"
+        const val EXTRA_BPS = "bps"
+        const val EXTRA_SHA256 = "sha256"
+        const val EXTRA_ERROR = "error"
+    }
+}
