@@ -36,7 +36,7 @@ Alur data: `MainActivity` → `MainViewModel` → `ImageWriter` → `BlockDevice
 | `app/src/main/AndroidManifest.xml` | Manifest | fitur `usb.host`, activity `.ui.MainActivity` |
 | `app/src/main/res/values{,-en}/strings.xml` | String (baru `app_name`) | — |
 | `build.gradle.kts`, `settings.gradle.kts`, `gradle.properties` | Build root | AGP 8.7.3, Kotlin 2.0.21 |
-| `app/build.gradle.kts` | Modul app | compileSdk 35, minSdk 26, Compose BOM 2024.10.01, libaums 0.10.0, signing via env |
+| `app/build.gradle.kts` | Modul app | compileSdk 35, minSdk 26, Compose BOM 2024.10.01, libaums 0.10.0, xz 1.9, zstd-jni 1.5.6-3, signing via env |
 | `.github/workflows/build-ci.yml` | CI: test + APK debug; tag `v*` → rilis | Gradle 8.10.2, JDK 17, temurin |
 | `scripts/make-zip.sh` | Buat `dist/licik-helper.zip` | — |
 | `scripts/setup-android-sdk.sh` | Setup Android SDK lokal untuk build (JDK + cmdline-tools) | JAVA_HOME, ANDROID_HOME, sdkmanager |

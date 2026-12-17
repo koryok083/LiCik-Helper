@@ -43,8 +43,8 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
 1. ✅ Pastikan build hijau di Actions; perbaiki error. (c78772f, 2a88dd5)
 2. ✅ Foreground service tipe `connectedDevice` agar penulisan tidak terhenti saat layar mati. (c47d736)
 3. ✅ Konfirmasi tekan-tahan, deteksi jenis image dan skema partisi. (44f8beb, b7a1d2e)
-4. ⏳ Tampilan isi partisi target (read target device partitions) — kompleks, butuh akses perangkat hidup.
-5. Dekompresi `.xz` dan `.zst` (pustaka JVM murni atau NDK).
+4. ✅ Dekompresi `.xz` dan `.zst` (pustaka JVM murni: xz 1.9, zstd-jni 1.5.6-3). (1b4158f)
+5. ⏳ Tampilan isi partisi target (read target device partitions) — kompleks, butuh akses perangkat hidup.
 6. Riwayat dan log yang bisa dibagikan; penanganan kabel tercabut dan baterai lemah.
 7. Versi 1.5: backend root (libsu), format FAT32/exFAT, backup ke image. Versi 2.0: ISO Windows.
 

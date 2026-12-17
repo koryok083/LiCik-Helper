@@ -16,6 +16,7 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 - Foreground service `WriteService` tipe `connectedDevice`: penulisan tetap berjalan saat layar mati (c47d736)
 - Long-press confirmation pada tombol "Tulis" (44f8beb)
 - Partition detection (MBR/GPT): parse dan tampilkan skema + daftar partisi dari image (b7a1d2e)
+- XZ dan Zstandard decompression: `.xz` dan `.zst` formats sekarang didukung (1b4158f)
 
 ## [0.1.0] - 2026-12-17
 
