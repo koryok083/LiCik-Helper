@@ -20,13 +20,12 @@ class RootBlockDevice(
     override val blockSize: Int = 512
     override val isRemovable: Boolean = true
 
-    override fun read(offsetBytes: Long, buf: ByteArray, len: Int): Int {
+    override fun read(offsetBytes: Long, buf: ByteArray, len: Int) {
         // ponytail: simplified shell-based read; prod: use dd or native lib
         val result = Shell.cmd("dd if=$devicePath bs=1 skip=$offsetBytes count=$len 2>/dev/null | xxd -p").exec()
         val hex = result.out.joinToString("")
         val bytes = hex.chunked(2).mapNotNull { it.toIntOrNull(16)?.toByte() }
         bytes.forEachIndexed { i, b -> if (i < len) buf[i] = b }
-        return bytes.size
     }
 
     override fun write(offsetBytes: Long, buf: ByteArray, len: Int) {
@@ -48,7 +47,7 @@ class RootBlockDevice(
          * List block devices accessible via root.
          */
         fun listDevices(): List<RootBlockDevice> {
-            val result = Shell.cmd("ls -la /dev/block/sd* /dev/block/mmc* 2>/dev/null | awk '{print $NF}'").exec()
+            val result = Shell.cmd("ls -la /dev/block/sd* /dev/block/mmc* 2>/dev/null | awk '{print \$NF}'").exec()
             return result.out.mapNotNull { path ->
                 try {
                     RootBlockDevice(

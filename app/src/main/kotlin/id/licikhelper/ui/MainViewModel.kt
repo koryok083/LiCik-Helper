@@ -141,6 +141,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _state.value = _state.value.copy(backend = backend)
     }
 
+    fun select(index: Int) {
+        _state.value = _state.value.copy(selected = index)
+    }
+
     fun refreshRoot() {
         viewModelScope.launch {
             val available = withContext(Dispatchers.IO) {

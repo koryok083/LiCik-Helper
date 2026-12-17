@@ -38,7 +38,7 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
 - **Deteksi partisi.** Parse MBR/GPT dari image, tampilkan skema dan daftar partisi di UI.
 - **Dekompresi tersedia.** XZ (1.9) dan Zstandard (1.5.6-3) didukung.
 - **Logging + sharing.** Write events dicatat ke file, bisa dibagikan via intent.
-- **v1.5: Root backend.** Libsu 5.2.3 integration, user dapat pilih USB OTG atau Root (Shizuku/su) di UI.
+- **v1.5: Root backend.** Libsu 5.2.2 integration, user dapat pilih USB OTG atau Root (Shizuku/su) di UI. JitPack repo dikonfigurasi.
 - Belum diuji di perangkat nyata (USB OTG, card reader, root).
 
 ## TODO berikutnya (urut)
@@ -56,6 +56,7 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
 
 ## Riwayat
 
+- 2026-12-17: fix libsu dependency version 5.2.3→5.2.2 (versi 5.2.3 tidak tersedia di GitHub releases). Commit `a64b7a3`.
 - 2026-12-17: proyek diganti nama menjadi LiCik-Helper (paket `id.licikhelper`, zip `licik-helper.zip`). Belum dikompilasi.
 - 2026-12-17: telaah statis kode (tanpa kompilasi); perbaiki MainViewModel: init USB pindah ke Dispatchers.IO, perangkat selalu ditutup di finally, pembatalan ditangani. Build belum dijalankan.
 - 2026-12-17: tambah PROMPT_AWAL.md (agen kode + agen chat), scripts/make-context.sh, scripts/apply-blocks.py.

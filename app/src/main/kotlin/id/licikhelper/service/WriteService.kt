@@ -77,22 +77,19 @@ class WriteService : Service() {
                     dev = when (backend) {
                         "root" -> withContext(Dispatchers.IO) {
                             val devices = id.licikhelper.root.RootBlockDevice.listDevices()
-                            devices.getOrNull(deviceIndex) ?: run {
-                                log.error("Root device #$deviceIndex tidak ditemukan")
-                                sendBroadcast(Intent(ACTION_WRITE_ERROR).putExtra(EXTRA_ERROR, "Perangkat root tidak ditemukan"))
-                                return@launch
-                            }
+                            devices.getOrNull(deviceIndex)
                         }
                         else -> {
                             val um = ctx.getSystemService(Context.USB_SERVICE) as android.hardware.usb.UsbManager
                             val devs = UsbMassStorageDevice.getMassStorageDevices(ctx)
-                            val msd = devs.getOrNull(deviceIndex) ?: run {
-                                log.error("USB device #$deviceIndex tidak ditemukan")
-                                sendBroadcast(Intent(ACTION_WRITE_ERROR).putExtra(EXTRA_ERROR, "Perangkat USB tidak ditemukan"))
-                                return@launch
-                            }
-                            withContext(Dispatchers.IO) { UsbBlockDevice.open(msd) }
+                            val msd = devs.getOrNull(deviceIndex)
+                            if (msd != null) withContext(Dispatchers.IO) { UsbBlockDevice.open(msd) } else null
                         }
+                    }
+                    if (dev == null) {
+                        log.error("Device #$deviceIndex tidak ditemukan")
+                        sendBroadcast(Intent(ACTION_WRITE_ERROR).putExtra(EXTRA_ERROR, "Perangkat tidak ditemukan"))
+                        return@launch
                     }
 
                     log.info("Device terbuka: ${dev.displayName} (${dev.sizeBytes} bytes)")
