@@ -16,6 +16,7 @@ import androidx.lifecycle.viewModelScope
 import id.licikhelper.core.FormatDetector
 import id.licikhelper.core.IsoExtractor
 import id.licikhelper.core.LogWriter
+import id.licikhelper.core.WimHandler
 import id.licikhelper.core.Phase
 import id.licikhelper.core.PartitionDetector
 import id.licikhelper.core.PartitionInfo
@@ -37,6 +38,7 @@ data class UiState(
     val imageUri: Uri? = null,
     val imagePartitions: PartitionInfo? = null,
     val isoInfo: IsoExtractor.IsoInfo? = null,
+    val wimInfo: WimHandler.WimInfo? = null,
     val backend: String = "usb", // "usb" atau "root"
     val rootAvailable: Boolean = false,
     val targets: List<UsbEntry> = emptyList(),
@@ -113,20 +115,22 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         _state.value = _state.value.copy(imageName = name, imageSize = size, imageUri = uri, message = null, imagePartitions = null)
 
-        // Detect partitions and ISO in background
+        // Detect partitions, ISO, and WIM in background
         viewModelScope.launch {
-            val (partInfo, isoInfo) = withContext(Dispatchers.IO) {
-                try {
-                    val part = ctx.contentResolver.openInputStream(uri)?.use { PartitionDetector.detect(it) }
-                    val iso = if (name.endsWith(".iso", ignoreCase = true)) {
-                        ctx.contentResolver.openInputStream(uri)?.use { IsoExtractor.detect(it) }
-                    } else null
-                    part to iso
-                } catch (e: Exception) {
-                    null to null
-                }
+            val partInfo = withContext(Dispatchers.IO) {
+                try { ctx.contentResolver.openInputStream(uri)?.use { PartitionDetector.detect(it) } } catch (e: Exception) { null }
             }
-            _state.value = _state.value.copy(imagePartitions = partInfo, isoInfo = isoInfo)
+            val isoInfo = withContext(Dispatchers.IO) {
+                if (name.endsWith(".iso", ignoreCase = true)) {
+                    try { ctx.contentResolver.openInputStream(uri)?.use { IsoExtractor.detect(it) } } catch (e: Exception) { null }
+                } else null
+            }
+            val wimInfo = withContext(Dispatchers.IO) {
+                if (name.endsWith(".wim", ignoreCase = true)) {
+                    try { ctx.contentResolver.openInputStream(uri)?.use { WimHandler.detect(it) } } catch (e: Exception) { null }
+                } else null
+            }
+            _state.value = _state.value.copy(imagePartitions = partInfo, isoInfo = isoInfo, wimInfo = wimInfo)
         }
     }
 

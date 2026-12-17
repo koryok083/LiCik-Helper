@@ -86,6 +86,15 @@ private fun Screen(vm: MainViewModel) {
                     if (iso.isHybrid) Text("✓ Hybrid ISO (MBR + ISO9660)", style = MaterialTheme.typography.labelSmall)
                     if (iso.bootable) Text("✓ Bootable", style = MaterialTheme.typography.labelSmall)
                 }
+                s.wimInfo?.let { wim ->
+                    if (wim.isWim) {
+                        Text("Windows Image (WIM)", style = MaterialTheme.typography.labelMedium)
+                        wim.sizeBytes?.let { sz ->
+                            Text("Ukuran: ${sz / 1024 / 1024 / 1024} GB", style = MaterialTheme.typography.labelSmall)
+                        }
+                        if (wim.needsSplit) Text("⚠️ Perlu split (>4GB)", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
                 Button(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !s.busy) { Text("Pilih image") }
             }
         }
