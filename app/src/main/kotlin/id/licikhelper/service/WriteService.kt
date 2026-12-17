@@ -48,8 +48,23 @@ class WriteService : Service() {
         val deviceIndex = intent.getIntExtra(EXTRA_DEVICE_INDEX, -1)
         val log = LogWriter(this)
 
+        // Check battery before start
+        if (ErrorDetector.isBatteryLow(this)) {
+            log.warn("Baterai lemah (< 15%), pembatalan")
+            sendBroadcast(Intent(ACTION_WRITE_ERROR).putExtra(EXTRA_ERROR, "Baterai lemah, penulisan dibatalkan"))
+            stopSelf()
+            return
+        }
+
         startForegroundNotif("Menyiapkan penulisan...")
         log.info("Mulai tulis: $imageName → device #$deviceIndex")
+
+        // Register error detector
+        ErrorDetector.registerErrorDetector(this) { errorMsg ->
+            log.error(errorMsg)
+            currentJob?.cancel()
+            sendBroadcast(Intent(ACTION_WRITE_ERROR).putExtra(EXTRA_ERROR, errorMsg))
+        }
 
         currentJob = scope.launch {
             try {
