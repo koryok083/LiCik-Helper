@@ -17,6 +17,7 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 - Long-press confirmation pada tombol "Tulis" (44f8beb)
 - Partition detection (MBR/GPT): parse dan tampilkan skema + daftar partisi dari image (b7a1d2e)
 - XZ dan Zstandard decompression: `.xz` dan `.zst` formats sekarang didukung (1b4158f)
+- Logging dan log sharing: write events dicatat, bisa dibagikan via intent (886d511)
 
 ## [0.1.0] - 2026-12-17
 

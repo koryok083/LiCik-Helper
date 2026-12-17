@@ -25,6 +25,7 @@ Alur data: `MainActivity` → `MainViewModel` → `ImageWriter` → `BlockDevice
 | `core/BlockDevice.kt` | Antarmuka perangkat blok | `id, displayName, sizeBytes, blockSize, isRemovable, read(offset,buf,len), write(...), flush(), close()`; offset/len kelipatan `blockSize` |
 | `core/FileBlockDevice.kt` | Perangkat tiruan berbasis file (test/backup) | `FileBlockDevice(file, sizeBytes, blockSize=512, isRemovable=true)` |
 | `core/SafetyGuard.kt` | Pagar keselamatan | `check(target, imageSize?)`, `recheck(target, confirmedId, confirmedSize)`, `SafetyException` |
+| `core/LogWriter.kt` | Log penulisan ke file, clear otomatis | `info(msg)`, `warn(msg)`, `error(msg, ex)`, `getLogFile()`, `getAllLogs()`, `clearOldLogs()` |
 | `core/PartitionDetector.kt` | Parse MBR/GPT dari image | `detect(stream)`, `PartitionInfo(type, partitions)` |
 | `core/ImageSource.kt` | Sumber image + dekompresi `.gz`/`.zip` | `ImageSource(name, rawSize, openRaw)`, `.open()`, `.sizeBytes` (null jika terkompresi), `UnsupportedFormatException` |
 | `core/ImageWriter.kt` | Tulis → padding blok → verifikasi SHA-256 | `ImageWriter(chunkSize=4MiB).write(source, target, confirmedId, confirmedSize, verify): Flow<Progress>`; `Progress(phase,doneBytes,totalBytes,bytesPerSecond,sha256)`; `Phase{WRITING,VERIFYING,DONE}` |

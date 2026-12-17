@@ -30,12 +30,14 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
 
 ## Status
 
-- Versi 0.1.0 (kerangka): tulis image mentah lewat USB OTG, dekompresi `.gz`/`.zip`, verifikasi SHA-256,
+- Versi 0.1.0 (kerangka): tulis image mentah lewat USB OTG, dekompresi `.gz`/`.zip`/`.xz`/`.zst`, verifikasi SHA-256,
   pagar keselamatan, UI satu layar. Rencana: `docs/RENCANA.md`.
 - **Build hijau (Actions).** Build pertama (test + APK debug) berhasil, patch `ImageWriterTest.setLength` → `RandomAccessFile`. Error kompilasi selesai.
 - **Foreground service aktif.** `WriteService` tipe `connectedDevice` menangani penulisan, tetap hidup saat layar mati.
 - **Konfirmasi tekan-tahan.** Tombol "Tulis" berubah long-press untuk mencegah aksi tidak sengaja.
 - **Deteksi partisi.** Parse MBR/GPT dari image, tampilkan skema dan daftar partisi di UI.
+- **Dekompresi tersedia.** XZ (1.9) dan Zstandard (1.5.6-3) didukung.
+- **Logging + sharing.** Write events dicatat ke file, bisa dibagikan via intent.
 - Belum diuji di perangkat nyata (USB OTG, card reader).
 
 ## TODO berikutnya (urut)
@@ -44,9 +46,10 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
 2. ✅ Foreground service tipe `connectedDevice` agar penulisan tidak terhenti saat layar mati. (c47d736)
 3. ✅ Konfirmasi tekan-tahan, deteksi jenis image dan skema partisi. (44f8beb, b7a1d2e)
 4. ✅ Dekompresi `.xz` dan `.zst` (pustaka JVM murni: xz 1.9, zstd-jni 1.5.6-3). (1b4158f)
-5. ⏳ Tampilan isi partisi target (read target device partitions) — kompleks, butuh akses perangkat hidup.
-6. Riwayat dan log yang bisa dibagikan; penanganan kabel tercabut dan baterai lemah.
-7. Versi 1.5: backend root (libsu), format FAT32/exFAT, backup ke image. Versi 2.0: ISO Windows.
+5. ✅ Riwayat dan log yang bisa dibagikan. (886d511)
+6. ⏳ Penanganan error (kabel tercabut, baterai lemah) — butuh BroadcastReceiver untuk USB disconnect.
+7. ⏳ Tampilan isi partisi target — kompleks, butuh akses perangkat hidup.
+8. Versi 1.5: backend root (libsu), format FAT32/exFAT, backup ke image. Versi 2.0: ISO Windows.
 
 ## Riwayat
 
