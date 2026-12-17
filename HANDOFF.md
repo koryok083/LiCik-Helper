@@ -1,0 +1,55 @@
+# HANDOFF: status dan antrean tugas
+
+> Pintu masuk agen: `AGENTS.md`. Peta file: `MAP.md`. Jangan scan direktori.
+
+Pemilik berpindah-pindah agen AI karena keterbatasan token. Proyek ini berpindah tangan
+lewat **file zip**. Zip adalah sumber kebenaran.
+
+## Kalimat pembuka sesi agen baru
+
+Versi lengkap (agen kode dan agen chat seperti Gemini) ada di `PROMPT_AWAL.md`. Ringkas untuk agen kode:
+
+```
+Proyek LiCik-Helper ada di zip terlampir. Ekstrak, baca AGENTS.md lalu MAP.md saja.
+Jangan scan direktori. Kerjakan TODO teratas di HANDOFF.md.
+Setelah selesai: perbarui MAP.md, HANDOFF.md, CHANGELOG.md, jalankan
+bash scripts/check-map.sh lalu bash scripts/make-zip.sh, dan kirim zip terbaru.
+```
+
+Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-context.sh`), terapkan balasannya dengan `scripts/apply-blocks.py`.
+
+## Aturan wajib
+
+1. Setiap kali membuat atau mengubah file apa pun, **buat ulang zip lengkap** (`scripts/make-zip.sh`
+   atau `zip -r` setara) dan kirim ke pemilik. Jangan hanya menampilkan potongan kode.
+2. Perbarui bagian "Status" dan "Riwayat" di bawah pada setiap perubahan, supaya agen berikutnya
+   tahu posisi terakhir tanpa membaca semua kode.
+3. Build hanya lewat terminal (`gradle`/`./gradlew`) dan GitHub Actions. Jangan mengandalkan Android Studio.
+4. Jangan menulis klaim "sudah lolos build" kecuali benar-benar sudah dijalankan; tulis apa yang diuji dan di mana.
+5. Pemilik berbahasa Indonesia: jawab dan tulis catatan dalam bahasa Indonesia.
+
+## Status
+
+- Versi 0.1.0 (kerangka): tulis image mentah lewat USB OTG, dekompresi `.gz`/`.zip`, verifikasi SHA-256,
+  pagar keselamatan, UI satu layar. Rencana: `docs/RENCANA.md`.
+- **Belum pernah dikompilasi.** Disusun tanpa akses jaringan; langkah pertama: jalankan GitHub Actions
+  atau `gradle test assembleDebug`, lalu perbaiki error kompilasi/versi dependensi jika ada.
+- Belum diuji di perangkat nyata (USB OTG, card reader).
+
+## TODO berikutnya (urut)
+
+1. Pastikan build hijau di Actions; perbaiki error.
+2. Foreground service tipe `connectedDevice` agar penulisan tidak terhenti saat layar mati.
+3. Konfirmasi tekan-tahan, deteksi jenis image dan skema partisi, tampilan isi partisi target.
+4. Dekompresi `.xz` dan `.zst` (pustaka JVM murni atau NDK).
+5. Riwayat dan log yang bisa dibagikan; penanganan kabel tercabut dan baterai lemah.
+6. Versi 1.5: backend root (libsu), format FAT32/exFAT, backup ke image. Versi 2.0: ISO Windows.
+
+## Riwayat
+
+- 2026-12-17: proyek diganti nama menjadi LiCik-Helper (paket `id.licikhelper`, zip `licik-helper.zip`). Belum dikompilasi.
+- 2026-12-17: telaah statis kode (tanpa kompilasi); perbaiki MainViewModel: init USB pindah ke Dispatchers.IO, perangkat selalu ditutup di finally, pembatalan ditangani. Build belum dijalankan.
+- 2026-12-17: tambah PROMPT_AWAL.md (agen kode + agen chat), scripts/make-context.sh, scripts/apply-blocks.py.
+- 2026-12-17: CLAUDE.md dilengkapi (impor AGENTS.md + MAP.md), CHANGELOG.md ditambahkan.
+- 2026-12-17: tambah AGENTS.md, CLAUDE.md, MAP.md, scripts/check-map.sh agar agen langsung ke poin utama.
+- 2026-12-17: kerangka awal dibuat dari rencana (Gradle KTS, Compose, libaums, workflow Actions, unit test inti).

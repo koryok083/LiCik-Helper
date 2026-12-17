@@ -1,0 +1,31 @@
+# CHANGELOG
+
+Format: [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), versi mengikuti `versionName` di `app/build.gradle.kts`.
+Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pindahkan ke versi baru saat rilis.
+
+## [Belum dirilis]
+
+### Diubah
+- Nama proyek menjadi **LiCik-Helper**; paket/applicationId menjadi `id.licikhelper`; zip menjadi `dist/licik-helper.zip`.
+
+### Diperbaiki
+- `MainViewModel`: inisialisasi USB tidak lagi di thread utama; perangkat selalu ditutup (juga saat gagal/dibatalkan); pesan "Dibatalkan".
+
+### Ditambahkan
+- `PROMPT_AWAL.md` (kalimat pembuka agen kode dan agen chat), `scripts/make-context.sh` (membuat `dist/KONTEKS.md`), `scripts/apply-blocks.py` (menerapkan balasan agen chat ke proyek).
+- `AGENTS.md`, `CLAUDE.md`, `MAP.md`, `CHANGELOG.md`, dan `scripts/check-map.sh` agar agen AI langsung ke poin utama tanpa scan direktori.
+
+## [0.1.0] - 2026-12-17
+
+Kerangka awal. Belum pernah dikompilasi atau diuji di perangkat nyata.
+
+### Ditambahkan
+- Mesin penulis (`core/`): `BlockDevice`, `FileBlockDevice`, `SafetyGuard`, `ImageSource`, `ImageWriter`.
+- Tulis image mentah dengan padding blok, lalu verifikasi baca-ulang SHA-256.
+- Dekompresi langsung `.gz` dan `.zip`; `.xz`/`.zst` ditolak dengan pesan jelas.
+- Pagar keselamatan: tolak target non-removable, image lebih besar dari target, dan target yang berubah sejak dikonfirmasi.
+- Backend non-root USB OTG lewat libaums (`usb/UsbBlockDevice`).
+- UI Compose satu layar (Image, Target, Tulis), dialog konfirmasi, progres dan kecepatan.
+- 5 unit test tanpa hardware.
+- Build Gradle Kotlin DSL; workflow GitHub Actions (test + APK debug, rilis pada tag `v*`).
+- `HANDOFF.md`, `README.md`, `docs/RENCANA.md`, `scripts/make-zip.sh`.
