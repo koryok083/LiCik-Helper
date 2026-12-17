@@ -102,11 +102,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             var dev: UsbBlockDevice? = null
             try {
                 // I/O USB tidak boleh di thread utama.
-                dev = withContext(Dispatchers.IO) {
-                    entry.msd.init()
-                    val driver = entry.msd.blockDevices[0] ?: error("Perangkat tidak punya blok data.")
-                    UsbBlockDevice(entry.msd, driver, entry.msd.usbDevice)
-                }
+                dev = withContext(Dispatchers.IO) { UsbBlockDevice.open(entry.msd) }
                 ImageWriter().write(src, dev, dev.id, dev.sizeBytes)
                     .collect { p ->
                         _state.value = _state.value.copy(
