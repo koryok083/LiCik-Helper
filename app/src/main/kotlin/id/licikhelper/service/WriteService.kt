@@ -115,8 +115,8 @@ class WriteService : Service() {
 
     private fun updateNotif(p: id.licikhelper.core.Progress) {
         ensureNotifChannel()
-        val pct = if (p.totalBytes > 0) (p.doneBytes * 100 / p.totalBytes).toInt() else 0
-        val mbps = p.bytesPerSecond / 1024 / 1024
+        val pct = if ((p.totalBytes ?: 0) > 0) (p.doneBytes * 100 / p.totalBytes!!).toInt() else 0
+        val mbps = (p.bytesPerSecond ?: 0L) / 1024 / 1024
         val text = "${p.phase.name}: $pct% ($mbps MB/s)"
         val notif = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("LiCik-Helper")
