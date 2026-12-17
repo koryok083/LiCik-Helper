@@ -81,6 +81,11 @@ private fun Screen(vm: MainViewModel) {
                         }
                     }
                 }
+                s.isoInfo?.let { iso ->
+                    Text("ISO: ${iso.label ?: "Tanpa label"}", style = MaterialTheme.typography.labelMedium)
+                    if (iso.isHybrid) Text("✓ Hybrid ISO (MBR + ISO9660)", style = MaterialTheme.typography.labelSmall)
+                    if (iso.bootable) Text("✓ Bootable", style = MaterialTheme.typography.labelSmall)
+                }
                 Button(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !s.busy) { Text("Pilih image") }
             }
         }

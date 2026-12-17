@@ -20,6 +20,7 @@ class ImageSource(
     private val lower = name.lowercase()
 
     val isCompressed: Boolean get() = lower.endsWith(".gz") || lower.endsWith(".zip") || lower.endsWith(".xz") || lower.endsWith(".zst")
+    val isIso: Boolean get() = lower.endsWith(".iso")
     val sizeBytes: Long? get() = if (isCompressed) null else rawSize
 
     fun open(): InputStream = when {

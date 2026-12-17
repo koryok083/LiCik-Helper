@@ -12,6 +12,7 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 - FormatDetector: deteksi FAT32 target, warning jika image >4GB (fdbc1be)
 
 ### Diperbaiki
+- MainActivity: Card API - gunakan Material3 CardDefaults.cardColors (39d1f33)
 - MainViewModel: unresolved references - tambah import UsbBlockDevice, ganti `app` → `getApplication()` (b311a07)
 - Kompilasi: RootBlockDevice.read return Unit (bukan Int), shell escape `\$NF`, `return@launch` di withContext diganti null check, MainViewModel.select() ditambahkan (c6bddcd)
 - Libsu dependency: gunakan versi 5.2.2 (versi 5.2.3 tidak ada di GitHub releases) (a64b7a3)

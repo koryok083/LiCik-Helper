@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import id.licikhelper.core.FormatDetector
+import id.licikhelper.core.IsoExtractor
 import id.licikhelper.core.LogWriter
 import id.licikhelper.core.Phase
 import id.licikhelper.core.PartitionDetector
@@ -35,6 +36,7 @@ data class UiState(
     val imageSize: Long? = null,
     val imageUri: Uri? = null,
     val imagePartitions: PartitionInfo? = null,
+    val isoInfo: IsoExtractor.IsoInfo? = null,
     val backend: String = "usb", // "usb" atau "root"
     val rootAvailable: Boolean = false,
     val targets: List<UsbEntry> = emptyList(),
@@ -111,16 +113,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         _state.value = _state.value.copy(imageName = name, imageSize = size, imageUri = uri, message = null, imagePartitions = null)
 
-        // Detect partitions in background
+        // Detect partitions and ISO in background
         viewModelScope.launch {
-            val partInfo = withContext(Dispatchers.IO) {
+            val (partInfo, isoInfo) = withContext(Dispatchers.IO) {
                 try {
-                    ctx.contentResolver.openInputStream(uri)?.use { PartitionDetector.detect(it) }
+                    val part = ctx.contentResolver.openInputStream(uri)?.use { PartitionDetector.detect(it) }
+                    val iso = if (name.endsWith(".iso", ignoreCase = true)) {
+                        ctx.contentResolver.openInputStream(uri)?.use { IsoExtractor.detect(it) }
+                    } else null
+                    part to iso
                 } catch (e: Exception) {
-                    null
+                    null to null
                 }
             }
-            _state.value = _state.value.copy(imagePartitions = partInfo)
+            _state.value = _state.value.copy(imagePartitions = partInfo, isoInfo = isoInfo)
         }
     }
 
