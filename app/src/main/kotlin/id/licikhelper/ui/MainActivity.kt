@@ -52,6 +52,15 @@ private fun Screen(vm: MainViewModel) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("1. Image", style = MaterialTheme.typography.titleMedium)
                 Text(s.imageName?.let { "$it (${s.imageSize?.let(::fmt) ?: "?"})" } ?: "Belum dipilih")
+                s.imagePartitions?.let { info ->
+                    Text("Skema: ${info.type}", style = MaterialTheme.typography.labelMedium)
+                    if (info.partitions.isNotEmpty()) {
+                        Text("Partisi:", style = MaterialTheme.typography.labelSmall)
+                        info.partitions.take(4).forEach { p ->
+                            Text("  #${p.index}: ${p.label ?: p.type} (${p.sizeLBA * 512 / 1024 / 1024} MB)", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
                 Button(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !s.busy) { Text("Pilih image") }
             }
         }

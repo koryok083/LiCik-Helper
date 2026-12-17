@@ -14,11 +14,15 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import id.licikhelper.core.Phase
+import id.licikhelper.core.PartitionDetector
+import id.licikhelper.core.PartitionInfo
 import id.licikhelper.core.Progress
 import id.licikhelper.service.WriteService
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.jahnen.libaums.core.UsbMassStorageDevice
 
 data class UsbEntry(val msd: UsbMassStorageDevice, val label: String)
@@ -27,6 +31,7 @@ data class UiState(
     val imageName: String? = null,
     val imageSize: Long? = null,
     val imageUri: Uri? = null,
+    val imagePartitions: PartitionInfo? = null,
     val targets: List<UsbEntry> = emptyList(),
     val selected: Int = -1,
     val confirming: Boolean = false,
@@ -97,7 +102,19 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 c.getColumnIndex(OpenableColumns.SIZE).takeIf { it >= 0 }?.let { size = c.getLong(it) }
             }
         }
-        _state.value = _state.value.copy(imageName = name, imageSize = size, imageUri = uri, message = null)
+        _state.value = _state.value.copy(imageName = name, imageSize = size, imageUri = uri, message = null, imagePartitions = null)
+
+        // Detect partitions in background
+        viewModelScope.launch {
+            val partInfo = withContext(Dispatchers.IO) {
+                try {
+                    ctx.contentResolver.openInputStream(uri)?.use { PartitionDetector.detect(it) }
+                } catch (e: Exception) {
+                    null
+                }
+            }
+            _state.value = _state.value.copy(imagePartitions = partInfo)
+        }
     }
 
     fun refresh() {
