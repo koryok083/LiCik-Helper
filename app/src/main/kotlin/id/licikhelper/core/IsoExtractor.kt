@@ -30,8 +30,7 @@ object IsoExtractor {
             // ISO 9660 PVD: byte 1 = 0x01, bytes 8-39 = volume label
             val isPvd = buf[pvdOffset] == 0x01.toByte()
             if (isPvd) {
-                val label = buf.sliceArray((pvdOffset + 8)..(pvdOffset + 39))
-                    .decodeToString(Charsets.US_ASCII)
+                val label = String(buf.sliceArray((pvdOffset + 8)..(pvdOffset + 39)), Charsets.US_ASCII)
                     .trimEnd('\u0000', ' ')
                 return IsoInfo(isMbr, true, if (label.isEmpty()) null else label, true)
             }
