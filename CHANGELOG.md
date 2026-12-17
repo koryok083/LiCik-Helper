@@ -18,6 +18,7 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 - Partition detection (MBR/GPT): parse dan tampilkan skema + daftar partisi dari image (b7a1d2e)
 - XZ dan Zstandard decompression: `.xz` dan `.zst` formats sekarang didukung (1b4158f)
 - Logging dan log sharing: write events dicatat, bisa dibagikan via intent (886d511)
+- Error detection: USB disconnect + battery low warning, otomatis cancel write (8336f21)
 
 ## [0.1.0] - 2026-12-17
 

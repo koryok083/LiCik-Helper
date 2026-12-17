@@ -30,6 +30,7 @@ Alur data: `MainActivity` → `MainViewModel` → `ImageWriter` → `BlockDevice
 | `core/ImageSource.kt` | Sumber image + dekompresi `.gz`/`.zip` | `ImageSource(name, rawSize, openRaw)`, `.open()`, `.sizeBytes` (null jika terkompresi), `UnsupportedFormatException` |
 | `core/ImageWriter.kt` | Tulis → padding blok → verifikasi SHA-256 | `ImageWriter(chunkSize=4MiB).write(source, target, confirmedId, confirmedSize, verify): Flow<Progress>`; `Progress(phase,doneBytes,totalBytes,bytesPerSecond,sha256)`; `Phase{WRITING,VERIFYING,DONE}` |
 | `usb/UsbBlockDevice.kt` | Backend non-root via libaums | `UsbBlockDevice(msd, driver, usbDevice)` |
+| `service/ErrorDetector.kt` | Deteksi USB disconnect, battery low | `isBatteryLow(ctx)`, `registerErrorDetector(ctx, onError)` |
 | `service/WriteService.kt` | Foreground service `connectedDevice` | `ACTION_START_WRITE`, `ACTION_CANCEL_WRITE`, broadcast progress/done/error |
 | `ui/MainViewModel.kt` | State, izin USB, deteksi, mulai/batal | `UiState`, `pickImage(uri)`, `refresh()`, `select(i)`, `askConfirm()`, `startWrite()`, `cancelWrite()` |
 | `ui/MainActivity.kt` | UI Compose satu layar (3 kartu + dialog konfirmasi) | `MainActivity`, `Screen(vm)` |

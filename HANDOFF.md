@@ -47,7 +47,7 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
 3. ✅ Konfirmasi tekan-tahan, deteksi jenis image dan skema partisi. (44f8beb, b7a1d2e)
 4. ✅ Dekompresi `.xz` dan `.zst` (pustaka JVM murni: xz 1.9, zstd-jni 1.5.6-3). (1b4158f)
 5. ✅ Riwayat dan log yang bisa dibagikan. (886d511)
-6. ⏳ Penanganan error (kabel tercabut, baterai lemah) — butuh BroadcastReceiver untuk USB disconnect.
+6. ✅ Penanganan error (kabel tercabut, baterai lemah). (8336f21)
 7. ⏳ Tampilan isi partisi target — kompleks, butuh akses perangkat hidup.
 8. Versi 1.5: backend root (libsu), format FAT32/exFAT, backup ke image. Versi 2.0: ISO Windows.
 
