@@ -33,6 +33,8 @@ data class UiState(
     val imageSize: Long? = null,
     val imageUri: Uri? = null,
     val imagePartitions: PartitionInfo? = null,
+    val backend: String = "usb", // "usb" atau "root"
+    val rootAvailable: Boolean = false,
     val targets: List<UsbEntry> = emptyList(),
     val selected: Int = -1,
     val confirming: Boolean = false,
@@ -91,6 +93,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         ContextCompat.registerReceiver(app, writeReceiver, writeFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
         refresh()
+        refreshRoot()
     }
 
     fun pickImage(uri: Uri) {
@@ -134,7 +137,22 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _state.value = _state.value.copy(targets = entries, selected = if (entries.isEmpty()) -1 else _state.value.selected.coerceAtLeast(0))
     }
 
-    fun select(i: Int) { _state.value = _state.value.copy(selected = i) }
+    fun selectBackend(backend: String) {
+        _state.value = _state.value.copy(backend = backend)
+    }
+
+    fun refreshRoot() {
+        viewModelScope.launch {
+            val available = withContext(Dispatchers.IO) {
+                try {
+                    id.licikhelper.root.RootBlockDevice.isRootAvailable()
+                } catch (e: Exception) {
+                    false
+                }
+            }
+            _state.value = _state.value.copy(rootAvailable = available)
+        }
+    }
     fun askConfirm() { _state.value = _state.value.copy(confirming = true) }
     fun cancelConfirm() { _state.value = _state.value.copy(confirming = false) }
     fun cancelWrite() {

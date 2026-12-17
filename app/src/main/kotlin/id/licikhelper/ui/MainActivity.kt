@@ -46,7 +46,27 @@ private fun Screen(vm: MainViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("LiCik-Helper", style = MaterialTheme.typography.headlineMedium)
-        AssistChip(onClick = {}, label = { Text("Mode: Non-root (USB OTG)") })
+
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("0. Backend", style = MaterialTheme.typography.titleMedium)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("usb" to "USB OTG", "root" to "Root").forEach { (key, label) ->
+                        OutlinedButton(
+                            onClick = { vm.selectBackend(key) },
+                            modifier = Modifier.weight(1f),
+                            colors = if (s.backend == key) ButtonDefaults.buttonColors() else ButtonDefaults.outlinedButtonColors()
+                        ) { Text(label) }
+                    }
+                }
+                if (s.backend == "root") {
+                    Text(
+                        if (s.rootAvailable) "✓ Root tersedia" else "✗ Root tidak tersedia (perlu Shizuku/su)",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        }
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
