@@ -1,6 +1,5 @@
 package id.licikhelper.service
 
-import android.app.ForegroundStartNotAllowedException
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -107,14 +106,9 @@ class WriteService : Service() {
             )
             .addAction(0, "Batal", PendingIntent.getService(this, 1, Intent(this, WriteService::class.java).setAction(ACTION_CANCEL_WRITE), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             .build()
-        try {
-            if (Build.VERSION.SDK_INT >= 31) {
-                startForeground(NOTIF_ID, notif, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
-            } else {
-                startForeground(NOTIF_ID, notif)
-            }
-        } catch (e: ForegroundStartNotAllowedException) {
-            // Fallback untuk SDK < 31 atau batasan OS
+        if (Build.VERSION.SDK_INT >= 31) {
+            startForeground(NOTIF_ID, notif, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        } else {
             startForeground(NOTIF_ID, notif)
         }
     }
@@ -122,7 +116,8 @@ class WriteService : Service() {
     private fun updateNotif(p: id.licikhelper.core.Progress) {
         ensureNotifChannel()
         val pct = if (p.totalBytes > 0) (p.doneBytes * 100 / p.totalBytes).toInt() else 0
-        val text = "${p.phase.name}: $pct% (${p.bytesPerSecond / 1024 / 1024} MB/s)"
+        val mbps = p.bytesPerSecond / 1024 / 1024
+        val text = "${p.phase.name}: $pct% ($mbps MB/s)"
         val notif = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("LiCik-Helper")
             .setContentText(text)
