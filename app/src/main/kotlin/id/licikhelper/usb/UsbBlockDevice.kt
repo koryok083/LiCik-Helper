@@ -57,16 +57,31 @@ class UsbBlockDevice private constructor(
                 throw e
             }
 
-            android.util.Log.i("UsbBlockDevice", "open: ambil partisi via public API")
+            android.util.Log.i("UsbBlockDevice", "open: ambil partisi")
             val partitions = msd.partitions
             if (partitions.isEmpty()) {
                 throw IllegalStateException("Tidak ada partisi (device kosong atau format tidak dikenal)")
             }
 
             val partition = partitions[0]
-            val driver = partition.blockDeviceDriver
-            android.util.Log.i("UsbBlockDevice", "open: gunakan partisi 0, blockSize=${driver.blockSize}, sizeBytes=${partition.blockDeviceDriver.blockSize * partition.length}")
+            val driver = getDriverFromPartition(partition)
+                ?: throw IllegalStateException("Driver partisi tidak ditemukan")
+            android.util.Log.i("UsbBlockDevice", "open: gunakan partisi 0, blockSize=${driver.blockSize}")
             return UsbBlockDevice(msd, driver, msd.usbDevice)
+        }
+
+        private fun getDriverFromPartition(partition: Any): BlockDeviceDriver? {
+            var c: Class<*>? = partition.javaClass
+            while (c != null && c != Any::class.java) {
+                for (f in c.declaredFields) {
+                    if (f.type == BlockDeviceDriver::class.java) {
+                        f.isAccessible = true
+                        return f.get(partition) as? BlockDeviceDriver
+                    }
+                }
+                c = c.superclass
+            }
+            return null
         }
 
         private fun unmountUsbDevice(context: android.content.Context, usbDevice: android.hardware.usb.UsbDevice) {
@@ -88,11 +103,5 @@ class UsbBlockDevice private constructor(
             // Grace period untuk system flush
             Thread.sleep(500)
         }
-
-        /**
-         * Cari BlockDeviceDriver di field UsbMassStorageDevice lewat refleksi, karena API publik
-         * 0.10.0 belum terverifikasi (properti `blockDevices` tidak ada). Mendukung field langsung
-         * bertipe driver, atau Map yang nilainya driver. Ganti dengan API publik jika sudah terverifikasi.
-         */
     }
 }
