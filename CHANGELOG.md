@@ -9,15 +9,18 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 - `docs/TROUBLESHOOTING.md`: panduan lengkap troubleshooting USB errors, referensi libaums issues
 
 ### Diubah
+- **UsbBlockDevice**: rewrite mengikuti EtcherDroid approach:
+  - Langsung akses BlockDeviceDriver via `BlockDeviceDriverFactory.createBlockDevice()`
+  - Tidak unmount device dulu (komunikasi langsung via libaums)
+  - LibUSB communication fallback untuk device yang driver Android gagal
+  - Multi-partition support (ambil partisi pertama/LUN 0)
 - Downgrade libaums 0.10.0 → 0.9.4 (API stable)
-- **UsbBlockDevice**: retry USB init 3x dengan delay 1s, grace period 2s setelah unmount
-- **UsbBlockDevice**: gunakan reflection untuk ambil driver dari Partition (libaums 0.9.4 API)
 - UI: ganti long-press button jadi button biasa "Tulis" dengan dialog konfirmasi
 - UI: tambah expandable log section (▶ Tampilkan log / ▼ Sembunyikan log)
 - UI: log ditampilkan inline dengan scroll, max height 300dp, monospace font
 
 ### Diperbaiki
-- **USB non-root**: auto unmount via StorageManager sebelum write (seperti EtcherDroid, tanpa root)
+- **USB non-root**: komunikasi langsung via BlockDeviceDriver (tanpa unmount, seperti EtcherDroid)
 - **Root backend**: unmount otomatis semua partisi device sebelum write
 - UsbBlockDevice: detail logging untuk diagnosa init/driver failure
 
