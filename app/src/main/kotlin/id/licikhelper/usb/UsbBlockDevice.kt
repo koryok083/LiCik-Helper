@@ -40,11 +40,27 @@ class UsbBlockDevice private constructor(
     companion object {
         /** Blocking: panggil dari Dispatchers.IO. Menginisialisasi perangkat lalu membungkus driver bloknya. */
         fun open(msd: UsbMassStorageDevice, context: android.content.Context): UsbBlockDevice {
-            // Unmount via StorageManager sebelum init
-            unmountUsbDevice(context, msd.usbDevice)
-            msd.init()
+            android.util.Log.i("UsbBlockDevice", "open: mulai unmount")
+            try {
+                unmountUsbDevice(context, msd.usbDevice)
+                android.util.Log.i("UsbBlockDevice", "open: unmount selesai")
+            } catch (e: Exception) {
+                android.util.Log.w("UsbBlockDevice", "open: unmount exception (lanjut): ${e.message}")
+            }
+
+            android.util.Log.i("UsbBlockDevice", "open: mulai init")
+            try {
+                msd.init()
+                android.util.Log.i("UsbBlockDevice", "open: init selesai")
+            } catch (e: Exception) {
+                android.util.Log.e("UsbBlockDevice", "open: init exception", e)
+                throw e
+            }
+
+            android.util.Log.i("UsbBlockDevice", "open: cari driver")
             val driver = findDriver(msd)
                 ?: throw IllegalStateException("Driver blok libaums tidak ditemukan (versi libaums berubah?)")
+            android.util.Log.i("UsbBlockDevice", "open: driver ditemukan, blockSize=${driver.blockSize}")
             return UsbBlockDevice(msd, driver, msd.usbDevice)
         }
 
