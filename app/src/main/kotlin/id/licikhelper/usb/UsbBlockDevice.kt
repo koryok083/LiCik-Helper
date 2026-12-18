@@ -38,7 +38,6 @@ class UsbBlockDevice private constructor(
 
     override fun close() {
         try {
-            driver.close()
             communication.close()
         } catch (e: Exception) {
             android.util.Log.w("UsbBlockDevice", "close error", e)
