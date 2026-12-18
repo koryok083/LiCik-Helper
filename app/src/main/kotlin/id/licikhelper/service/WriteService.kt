@@ -103,9 +103,10 @@ class WriteService : Service() {
                     val speedSamples = mutableListOf<Long>() // rolling speed window
                     ImageWriter().write(source, dev, dev.id, dev.sizeBytes).collect { p ->
                         // rolling speed: last 5 samples (5s @ 1 sample/s)
-                        speedSamples.add(p.bytesPerSecond)
+                        val bps = p.bytesPerSecond ?: 0L
+                        speedSamples.add(bps)
                         if (speedSamples.size > 5) speedSamples.removeAt(0)
-                        val avgBps = if (speedSamples.isNotEmpty()) speedSamples.average().toLong() else p.bytesPerSecond
+                        val avgBps = if (speedSamples.isNotEmpty()) speedSamples.average().toLong() else bps
 
                         updateNotif(p.copy(bytesPerSecond = avgBps))
                         sendBroadcast(Intent(ACTION_WRITE_PROGRESS).apply {
@@ -162,9 +163,9 @@ class WriteService : Service() {
         val mbps = (p.bytesPerSecond ?: 0L) / 1024 / 1024
 
         // ETA
-        val eta = if (p.bytesPerSecond > 0 && p.totalBytes != null && p.doneBytes < p.totalBytes) {
+        val eta = if ((p.bytesPerSecond ?: 0L) > 0 && p.totalBytes != null && p.doneBytes < p.totalBytes) {
             val remain = p.totalBytes - p.doneBytes
-            val secs = remain / p.bytesPerSecond
+            val secs = remain / (p.bytesPerSecond ?: 1L)
             if (secs < 60) "${secs}s" else "${secs / 60}m"
         } else ""
 
