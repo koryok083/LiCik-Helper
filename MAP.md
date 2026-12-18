@@ -55,6 +55,7 @@ Alur data: `MainActivity` → `MainViewModel` → `ImageWriter` → `BlockDevice
 | `docs/RENCANA.md` | Rencana produk lengkap (jarang dibaca) | — |
 | `docs/TROUBLESHOOTING.md` | Panduan troubleshooting USB errors, libaums issues, workaround | — |
 | `docs/COMPARISON.md` | Perbandingan EtcherDroid vs burn2disk vs LiCik-Helper, rekomendasi fitur prioritas | — |
+| `docs/COMPARISON_FINAL.md` | Perbandingan lengkap 5 app (+ rufid + Ventoid), unique features, priority recommendations | — |
 
 ## Konvensi
 
