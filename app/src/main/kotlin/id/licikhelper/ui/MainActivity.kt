@@ -9,9 +9,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -160,13 +157,46 @@ private fun Screen(vm: MainViewModel) {
                 }
                 s.message?.let { Text(it) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LongPressButton(
+                    Button(
                         onClick = vm::askConfirm,
-                        enabled = ready,
-                        text = "Tulis (tekan tahan)"
-                    )
+                        enabled = ready
+                    ) {
+                        Text("Tulis")
+                    }
                     if (s.busy) OutlinedButton(onClick = vm::cancelWrite) { Text("Batal") }
                     OutlinedButton(onClick = vm::shareLogs) { Text("Bagikan log") }
+                }
+            }
+        }
+
+        // Log section (expandable)
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                OutlinedButton(
+                    onClick = vm::toggleLog,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (s.logExpanded) "▼ Sembunyikan log" else "▶ Tampilkan log")
+                }
+                if (s.logExpanded) {
+                    Spacer(Modifier.height(8.dp))
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                    ) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 300.dp)
+                                .verticalScroll(rememberScrollState())
+                                .padding(12.dp)
+                        ) {
+                            Text(
+                                s.logContent,
+                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -180,27 +210,6 @@ private fun Screen(vm: MainViewModel) {
             text = { Text("Semua data di \"$t\" akan hilang dan ditimpa oleh ${s.imageName}.") },
             confirmButton = { TextButton(onClick = vm::startWrite) { Text("Tulis sekarang") } },
             dismissButton = { TextButton(onClick = vm::cancelConfirm) { Text("Batal") } },
-        )
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun LongPressButton(onClick: () -> Unit, enabled: Boolean, text: String) {
-    Box(
-        modifier = Modifier
-            .clip(MaterialTheme.shapes.small)
-            .background(if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
-            .combinedClickable(
-                enabled = enabled,
-                onClick = {},
-                onLongClick = onClick
-            )
-            .padding(horizontal = 24.dp, vertical = 10.dp)
-    ) {
-        Text(
-            text,
-            color = if (enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
         )
     }
 }

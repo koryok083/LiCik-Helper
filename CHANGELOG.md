@@ -5,10 +5,15 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 
 ## Belum dirilis
 
+### Diubah
+- UI: ganti long-press button jadi button biasa "Tulis" dengan dialog konfirmasi
+- UI: tambah expandable log section (▶ Tampilkan log / ▼ Sembunyikan log)
+- UI: log ditampilkan inline dengan scroll, max height 300dp, monospace font
+
 ### Diperbaiki
 - **USB non-root**: auto unmount via StorageManager sebelum write (seperti EtcherDroid, tanpa root)
 - **Root backend**: unmount otomatis semua partisi device sebelum write
-- UsbBlockDevice: debug log semua field untuk diagnosa driver lookup failure
+- UsbBlockDevice: detail logging untuk diagnosa init/driver failure
 
 ### Diperbaiki (sesi sebelumnya)
 - Tekan-tahan button tidak jalan: LongPressButton ganti dari Button ke Box+combinedClickable (primary onClick empty)

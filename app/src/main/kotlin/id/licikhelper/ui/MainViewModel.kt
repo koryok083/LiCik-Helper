@@ -50,6 +50,8 @@ data class UiState(
     val progress: Progress? = null,
     val message: String? = null,
     val busy: Boolean = false,
+    val logExpanded: Boolean = false,
+    val logContent: String = "",
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -235,6 +237,27 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         ctx.startActivity(Intent.createChooser(shareIntent, "Bagikan log").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    fun toggleLog() {
+        val expanded = !_state.value.logExpanded
+        _state.value = _state.value.copy(logExpanded = expanded)
+        if (expanded) {
+            viewModelScope.launch(Dispatchers.IO) {
+                val ctx = getApplication<Application>()
+                val logs = LogWriter(ctx).getAllLogs()
+                val content = if (logs.isEmpty()) {
+                    "Belum ada log."
+                } else {
+                    logs.sortedByDescending { it.lastModified() }
+                        .take(1)
+                        .joinToString("\n\n") { it.readText() }
+                }
+                withContext(Dispatchers.Main) {
+                    _state.value = _state.value.copy(logContent = content)
+                }
+            }
+        }
     }
 
     fun startWrite() {
