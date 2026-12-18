@@ -83,7 +83,7 @@ class WriteService : Service() {
                             val um = ctx.getSystemService(Context.USB_SERVICE) as android.hardware.usb.UsbManager
                             val devs = UsbMassStorageDevice.getMassStorageDevices(ctx)
                             val msd = devs.getOrNull(deviceIndex)
-                            if (msd != null) withContext(Dispatchers.IO) { UsbBlockDevice.open(msd) } else null
+                            if (msd != null) withContext(Dispatchers.IO) { UsbBlockDevice.open(msd, ctx) } else null
                         }
                     }
                     if (dev == null) {

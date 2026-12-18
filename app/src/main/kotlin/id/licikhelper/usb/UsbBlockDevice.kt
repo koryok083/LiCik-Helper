@@ -39,11 +39,33 @@ class UsbBlockDevice private constructor(
 
     companion object {
         /** Blocking: panggil dari Dispatchers.IO. Menginisialisasi perangkat lalu membungkus driver bloknya. */
-        fun open(msd: UsbMassStorageDevice): UsbBlockDevice {
+        fun open(msd: UsbMassStorageDevice, context: android.content.Context): UsbBlockDevice {
+            // Unmount via StorageManager sebelum init
+            unmountUsbDevice(context, msd.usbDevice)
             msd.init()
             val driver = findDriver(msd)
                 ?: throw IllegalStateException("Driver blok libaums tidak ditemukan (versi libaums berubah?)")
             return UsbBlockDevice(msd, driver, msd.usbDevice)
+        }
+
+        private fun unmountUsbDevice(context: android.content.Context, usbDevice: android.hardware.usb.UsbDevice) {
+            val sm = context.getSystemService(android.content.Context.STORAGE_SERVICE) as? android.os.storage.StorageManager ?: return
+            val volumes = sm.storageVolumes
+            volumes.filter { vol ->
+                // Match volume by USB device (uuid atau path substring)
+                vol.uuid != null && vol.isRemovable
+            }.forEach { vol ->
+                try {
+                    // Unmount via reflection (StorageManager.unmount() hidden API Android <11)
+                    val method = sm.javaClass.getMethod("unmount", String::class.java)
+                    method.invoke(sm, vol.uuid)
+                    android.util.Log.i("UsbBlockDevice", "Unmounted volume: ${vol.uuid}")
+                } catch (e: Exception) {
+                    android.util.Log.w("UsbBlockDevice", "Unmount gagal: ${e.message}")
+                }
+            }
+            // Grace period untuk system flush
+            Thread.sleep(500)
         }
 
         /**

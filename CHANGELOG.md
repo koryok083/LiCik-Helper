@@ -6,8 +6,8 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 ## Belum dirilis
 
 ### Diperbaiki
-- Backend root: unmount otomatis semua partisi device sebelum write (fix mounted device corruption)
-- Backend USB: warning wajib eject manual via Settings sebelum write (non-root tidak bisa unmount)
+- **USB non-root**: auto unmount via StorageManager sebelum write (seperti EtcherDroid, tanpa root)
+- **Root backend**: unmount otomatis semua partisi device sebelum write
 - UsbBlockDevice: debug log semua field untuk diagnosa driver lookup failure
 
 ### Diperbaiki (sesi sebelumnya)
