@@ -232,8 +232,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, "LiCik-Helper Log - ${latestLog.name}")
             putExtra(Intent.EXTRA_TEXT, content)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        ctx.startActivity(Intent.createChooser(shareIntent, "Bagikan log"))
+        ctx.startActivity(Intent.createChooser(shareIntent, "Bagikan log").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     fun startWrite() {

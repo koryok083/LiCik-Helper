@@ -13,6 +13,9 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 - Button bagikan log tidak ada: tambah button "Bagikan log" di card 3
 - Partisi tidak muncul: tambah fallback "Mendeteksi partisi..." & "Tidak ada partisi terdeteksi" (MainActivity.kt line ~131)
 - Select target: deteksi format & removable saat user pilih device (MainViewModel.kt line ~162)
+- Crash saat bagikan log: tambah FLAG_ACTIVITY_NEW_TASK ke Intent.createChooser
+- Freeze saat flashing: request POST_NOTIFICATIONS permission untuk Android 13+ (API 33+)
+- minSdk turun ke 24 (Android 7.0+) dari 26
 
 ## [1.0.0] - 2026-12-17
 
