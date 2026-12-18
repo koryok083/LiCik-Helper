@@ -5,9 +5,13 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 
 ## Belum dirilis
 
+### Ditambahkan
+- `docs/TROUBLESHOOTING.md`: panduan lengkap troubleshooting USB errors, referensi libaums issues
+
 ### Diubah
 - Downgrade libaums 0.10.0 → 0.9.4 (API stable)
-- **UsbBlockDevice**: gunakan `msd.partitions` public API (bukan refleksi), fix driver lookup
+- **UsbBlockDevice**: retry USB init 3x dengan delay 1s, grace period 2s setelah unmount
+- **UsbBlockDevice**: gunakan reflection untuk ambil driver dari Partition (libaums 0.9.4 API)
 - UI: ganti long-press button jadi button biasa "Tulis" dengan dialog konfirmasi
 - UI: tambah expandable log section (▶ Tampilkan log / ▼ Sembunyikan log)
 - UI: log ditampilkan inline dengan scroll, max height 300dp, monospace font

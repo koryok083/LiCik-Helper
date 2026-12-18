@@ -53,6 +53,7 @@ Alur data: `MainActivity` → `MainViewModel` → `ImageWriter` → `BlockDevice
 | `AGENTS.md`, `CLAUDE.md`, `MAP.md`, `HANDOFF.md`, `README.md` | Dokumen agen/manusia (`CLAUDE.md` memuat AGENTS+MAP otomatis) | — |
 | `CHANGELOG.md` | Catatan perubahan per versi; perbarui tiap perubahan | bagian `Belum dirilis` |
 | `docs/RENCANA.md` | Rencana produk lengkap (jarang dibaca) | — |
+| `docs/TROUBLESHOOTING.md` | Panduan troubleshooting USB errors, libaums issues, workaround | — |
 
 ## Konvensi
 
