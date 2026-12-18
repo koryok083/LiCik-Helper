@@ -57,10 +57,15 @@ class UsbBlockDevice private constructor(
                 throw e
             }
 
-            android.util.Log.i("UsbBlockDevice", "open: cari driver")
-            val driver = findDriver(msd)
-                ?: throw IllegalStateException("Driver blok libaums tidak ditemukan (versi libaums berubah?)")
-            android.util.Log.i("UsbBlockDevice", "open: driver ditemukan, blockSize=${driver.blockSize}")
+            android.util.Log.i("UsbBlockDevice", "open: ambil partisi via public API")
+            val partitions = msd.partitions
+            if (partitions.isEmpty()) {
+                throw IllegalStateException("Tidak ada partisi (device kosong atau format tidak dikenal)")
+            }
+
+            val partition = partitions[0]
+            val driver = partition.blockDeviceDriver
+            android.util.Log.i("UsbBlockDevice", "open: gunakan partisi 0, blockSize=${driver.blockSize}, sizeBytes=${partition.blockDeviceDriver.blockSize * partition.length}")
             return UsbBlockDevice(msd, driver, msd.usbDevice)
         }
 
@@ -89,23 +94,5 @@ class UsbBlockDevice private constructor(
          * 0.10.0 belum terverifikasi (properti `blockDevices` tidak ada). Mendukung field langsung
          * bertipe driver, atau Map yang nilainya driver. Ganti dengan API publik jika sudah terverifikasi.
          */
-        private fun findDriver(msd: UsbMassStorageDevice): BlockDeviceDriver? {
-            var c: Class<*>? = msd.javaClass
-            val debugFields = mutableListOf<String>()
-            while (c != null && c != Any::class.java) {
-                for (f in c.declaredFields) {
-                    val v = runCatching { f.isAccessible = true; f.get(msd) }.getOrNull()
-                    debugFields.add("${f.name}:${f.type.simpleName}=${v?.javaClass?.simpleName ?: "null"}")
-                    if (v is BlockDeviceDriver) return v
-                    if (v is Map<*, *>) {
-                        val d = v.values.firstOrNull { it is BlockDeviceDriver }
-                        if (d is BlockDeviceDriver) return d
-                    }
-                }
-                c = c.superclass
-            }
-            android.util.Log.w("UsbBlockDevice", "findDriver: field tidak ada atau type berubah: ${debugFields.joinToString(", ")}")
-            return null
-        }
     }
 }
