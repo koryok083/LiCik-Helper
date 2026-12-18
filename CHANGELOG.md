@@ -6,6 +6,7 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 ## Belum dirilis
 
 ### Diubah
+- Downgrade libaums 0.10.0 → 0.9.4 (fix driver lookup, API stable)
 - UI: ganti long-press button jadi button biasa "Tulis" dengan dialog konfirmasi
 - UI: tambah expandable log section (▶ Tampilkan log / ▼ Sembunyikan log)
 - UI: log ditampilkan inline dengan scroll, max height 300dp, monospace font
