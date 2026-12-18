@@ -2,7 +2,6 @@ package id.licikhelper.usb
 
 import android.content.Context
 import android.hardware.usb.UsbDevice
-import android.hardware.usb.UsbDeviceConnection
 import android.hardware.usb.UsbManager
 import id.licikhelper.core.BlockDevice
 import me.jahnen.libaums.core.UsbMassStorageDevice
@@ -10,20 +9,15 @@ import me.jahnen.libaums.core.driver.BlockDeviceDriver
 import me.jahnen.libaums.core.driver.BlockDeviceDriverFactory
 import me.jahnen.libaums.core.usb.UsbCommunication
 import me.jahnen.libaums.core.usb.UsbCommunicationFactory
-import me.jahnen.libaums.libusbcommunication.LibusbCommunicationCreator
 import java.nio.ByteBuffer
 
 /**
  * Backend non-root: USB mass storage lewat libaums (flashdisk atau SD di card reader OTG).
- *
- * Implementasi mengikuti EtcherDroid:
- * - Langsung akses BlockDeviceDriver (tidak unmount dulu)
- * - LibUSB fallback untuk device yang driver Android gagal
- * - Multi-partition support (ambil partisi pertama)
  */
 class UsbBlockDevice private constructor(
     private val msd: UsbMassStorageDevice,
     private val driver: BlockDeviceDriver,
+    private val communication: UsbCommunication,
     usb: UsbDevice,
 ) : BlockDevice {
     override val id: String = "usb:${usb.vendorId}:${usb.productId}:${usb.deviceName}"
@@ -43,31 +37,18 @@ class UsbBlockDevice private constructor(
     }
 
     override fun close() {
-        if (::communication.isInitialized) {
-            try {
-                communication.close()
-            } catch (e: Exception) {
-                android.util.Log.w("UsbBlockDevice", "Failed to close USB communication", e)
-            }
+        try {
+            driver.close()
+            communication.close()
+        } catch (e: Exception) {
+            android.util.Log.w("UsbBlockDevice", "close error", e)
         }
         msd.close()
     }
 
-    private lateinit var communication: UsbCommunication
-
     companion object {
-        init {
-            // Setup LibUSB fallback
-            UsbCommunicationFactory.apply {
-                registerCommunication(LibusbCommunicationCreator())
-                underlyingUsbCommunication = UsbCommunicationFactory.UnderlyingUsbCommunication.OTHER
-            }
-        }
-
         /** Blocking: panggil dari Dispatchers.IO. */
         fun open(msd: UsbMassStorageDevice, context: Context): UsbBlockDevice {
-            android.util.Log.i("UsbBlockDevice", "open: setup device via UsbCommunicationFactory")
-
             val usbManager = context.getSystemService(Context.USB_SERVICE) as UsbManager
             val usbDevice = msd.usbDevice
 
@@ -75,63 +56,39 @@ class UsbBlockDevice private constructor(
                 throw IllegalStateException("USB permission tidak dimiliki")
             }
 
-            // Dapatkan interface dan endpoint
-            val interfaceCount = usbDevice.interfaceCount
-            var interfaceIndex = -1
-            var outEndpointIndex = -1
-            var inEndpointIndex = -1
+            // Cari interface mass storage (class=8, subclass=6, protocol=80)
+            var usbInterface: android.hardware.usb.UsbInterface? = null
+            var outEndpoint: android.hardware.usb.UsbEndpoint? = null
+            var inEndpoint: android.hardware.usb.UsbEndpoint? = null
 
-            for (i in 0 until interfaceCount) {
-                val usbInterface = usbDevice.getInterface(i)
-                if (usbInterface.interfaceClass == 8 &&
-                    usbInterface.interfaceSubclass == 6 &&
-                    usbInterface.interfaceProtocol == 80) {
-                    interfaceIndex = i
-                    for (j in 0 until usbInterface.endpointCount) {
-                        val endpoint = usbInterface.getEndpoint(j)
-                        if (endpoint.type == 3) { // BULK
-                            if (endpoint.direction == 1) { // OUT
-                                outEndpointIndex = j
-                            } else {
-                                inEndpointIndex = j
-                            }
+            for (i in 0 until usbDevice.interfaceCount) {
+                val iface = usbDevice.getInterface(i)
+                if (iface.interfaceClass == 8 && iface.interfaceSubclass == 6 && iface.interfaceProtocol == 80) {
+                    usbInterface = iface
+                    for (j in 0 until iface.endpointCount) {
+                        val ep = iface.getEndpoint(j)
+                        if (ep.type == 2) { // BULK
+                            if (ep.direction == 0) outEndpoint = ep else inEndpoint = ep
                         }
                     }
+                    break
                 }
             }
 
-            if (interfaceIndex < 0) {
-                throw IllegalStateException("Tidak menemukan USB interface mass storage")
+            if (usbInterface == null || outEndpoint == null || inEndpoint == null) {
+                throw IllegalStateException("Interface mass storage tidak ditemukan")
             }
 
-            val usbInterface = usbDevice.getInterface(interfaceIndex)
-            val outEndpoint = usbInterface.getEndpoint(outEndpointIndex)
-            val inEndpoint = usbInterface.getEndpoint(inEndpointIndex)
-
-            // Create USB communication
-            communication = UsbCommunicationFactory.createUsbCommunication(
+            // Create communication
+            val communication = UsbCommunicationFactory.createUsbCommunication(
                 usbManager, usbDevice, usbInterface, outEndpoint, inEndpoint
             )
 
-            android.util.Log.i("UsbBlockDevice", "open: communication created")
+            // Create driver (LUN 0)
+            val driver = BlockDeviceDriverFactory.createBlockDevice(communication, 0.toByte())
+            driver.init()
 
-            // Get max LUN
-            val maxLun = ByteArray(1)
-            communication.controlTransfer(161, 254, 0, usbInterface.id, maxLun, 1)
-            android.util.Log.i("UsbBlockDevice", "open: max LUN = ${maxLun[0].toInt()}")
-
-            // Get BlockDeviceDriver untuk partisi pertama (LUN 0)
-            val driver = BlockDeviceDriverFactory.createBlockDevice(communication, lun = 0.toByte())
-            try {
-                driver.init()
-            } catch (e: Exception) {
-                android.util.Log.e("UsbBlockDevice", "open: driver init failed", e)
-                throw IllegalStateException("Failed to initialize block device: ${e.message}", e)
-            }
-
-            android.util.Log.i("UsbBlockDevice", "open: driver initialized, blockSize=${driver.blockSize}, blocks=${driver.blocks}")
-
-            return UsbBlockDevice(msd, driver, usbDevice)
+            return UsbBlockDevice(msd, driver, communication, usbDevice)
         }
     }
 }

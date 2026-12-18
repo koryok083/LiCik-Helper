@@ -32,7 +32,7 @@ Alur data: `MainActivity` → `MainViewModel` → `ImageWriter` → `BlockDevice
 | `core/WimHandler.kt` | Deteksi Windows Imaging Format (.wim) | `detect(stream)`, `WimInfo(isWim, sizeBytes, needsSplit)` |
 | `core/ImageSource.kt` | Sumber image + dekompresi `.gz`/`.zip` | `ImageSource(name, rawSize, openRaw)`, `.open()`, `.sizeBytes` (null jika terkompresi), `UnsupportedFormatException` |
 | `core/ImageWriter.kt` | Tulis → padding blok → verifikasi SHA-256 | `ImageWriter(chunkSize=4MiB).write(source, target, confirmedId, confirmedSize, verify): Flow<Progress>`; `Progress(phase,doneBytes,totalBytes,bytesPerSecond,sha256)`; `Phase{WRITING,VERIFYING,DONE}` |
-| `usb/UsbBlockDevice.kt` | Backend non-root via libaums | `UsbBlockDevice(msd, driver, usbDevice)` |
+| `usb/UsbBlockDevice.kt` | Backend non-root via libaums | `open(msd, context)` direct BlockDeviceDriver; no LibUSB fallback |
 | `root/RootBlockDevice.kt` | Backend root via libsu (v1.5) | `listDevices()`, `isRootAvailable()`, read/write via Shell |
 | `service/ErrorDetector.kt` | Deteksi USB disconnect, battery low | `isBatteryLow(ctx)`, `registerErrorDetector(ctx, onError)` |
 | `service/WriteService.kt` | Foreground service `connectedDevice` | `ACTION_START_WRITE`, `ACTION_CANCEL_WRITE`, broadcast progress/done/error |

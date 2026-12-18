@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import id.licikhelper.R
@@ -29,6 +30,7 @@ import me.jahnen.libaums.core.UsbMassStorageDevice
 class WriteService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var currentJob: kotlinx.coroutines.Job? = null
+    private var wakeLock: PowerManager.WakeLock? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -58,6 +60,7 @@ class WriteService : Service() {
         }
 
         startForegroundNotif("Menyiapkan penulisan...")
+        acquireWakeLock()
         log.info("Mulai tulis ($backend): $imageName → device #$deviceIndex")
 
         // Register error detector
@@ -97,13 +100,19 @@ class WriteService : Service() {
                     SafetyGuard.check(dev, imageSize)
                     SafetyGuard.recheck(dev, dev.id, dev.sizeBytes)
 
+                    val speedSamples = mutableListOf<Long>() // rolling speed window
                     ImageWriter().write(source, dev, dev.id, dev.sizeBytes).collect { p ->
-                        updateNotif(p)
+                        // rolling speed: last 5 samples (5s @ 1 sample/s)
+                        speedSamples.add(p.bytesPerSecond)
+                        if (speedSamples.size > 5) speedSamples.removeAt(0)
+                        val avgBps = if (speedSamples.isNotEmpty()) speedSamples.average().toLong() else p.bytesPerSecond
+
+                        updateNotif(p.copy(bytesPerSecond = avgBps))
                         sendBroadcast(Intent(ACTION_WRITE_PROGRESS).apply {
                             putExtra(EXTRA_PHASE, p.phase.name)
                             putExtra(EXTRA_DONE_BYTES, p.doneBytes)
                             putExtra(EXTRA_TOTAL_BYTES, p.totalBytes)
-                            putExtra(EXTRA_BPS, p.bytesPerSecond)
+                            putExtra(EXTRA_BPS, avgBps)
                             putExtra(EXTRA_SHA256, p.sha256)
                         })
                     }
@@ -151,7 +160,15 @@ class WriteService : Service() {
         ensureNotifChannel()
         val pct = if ((p.totalBytes ?: 0) > 0) (p.doneBytes * 100 / p.totalBytes!!).toInt() else 0
         val mbps = (p.bytesPerSecond ?: 0L) / 1024 / 1024
-        val text = "${p.phase.name}: $pct% ($mbps MB/s)"
+
+        // ETA
+        val eta = if (p.bytesPerSecond > 0 && p.totalBytes != null && p.doneBytes < p.totalBytes) {
+            val remain = p.totalBytes - p.doneBytes
+            val secs = remain / p.bytesPerSecond
+            if (secs < 60) "${secs}s" else "${secs / 60}m"
+        } else ""
+
+        val text = "${p.phase.name}: $pct% ($mbps MB/s)${if (eta.isNotEmpty()) " • $eta" else ""}"
         val notif = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("LiCik-Helper")
             .setContentText(text)
@@ -173,9 +190,23 @@ class WriteService : Service() {
     }
 
     override fun onDestroy() {
+        releaseWakeLock()
         scope.cancel()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         super.onDestroy()
+    }
+
+    private fun acquireWakeLock() {
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "LiCikHelper::WriteWakeLock").apply {
+            setReferenceCounted(false)
+            acquire(60 * 60 * 1000L) // 1 hour max
+        }
+    }
+
+    private fun releaseWakeLock() {
+        wakeLock?.let { if (it.isHeld) it.release() }
+        wakeLock = null
     }
 
     companion object {

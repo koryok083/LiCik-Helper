@@ -6,14 +6,23 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 ## Belum dirilis
 
 ### Ditambahkan
+- **Priority 1 features** (COMPARISON_FINAL.md):
+  - WakeLock: PARTIAL_WAKE_LOCK 1 jam untuk mencegah CPU throttle saat tulis
+  - Rolling speed: rata-rata 5 sampel terakhir untuk kecepatan stabil
+  - ETA: estimasi waktu tersisa di notifikasi berdasarkan rolling speed
 - `docs/TROUBLESHOOTING.md`: panduan lengkap troubleshooting USB errors, referensi libaums issues
+- `docs/COMPARISON.md`: perbandingan EtcherDroid vs burn2disk, rekomendasi fitur prioritas
+- `docs/COMPARISON_FINAL.md`: analisis lengkap 5 app (+ rufid + Ventoid), unique features matrix
 
 ### Diubah
-- **UsbBlockDevice**: rewrite mengikuti EtcherDroid approach:
-  - Langsung akses BlockDeviceDriver via `BlockDeviceDriverFactory.createBlockDevice()`
-  - Tidak unmount device dulu (komunikasi langsung via libaums)
-  - LibUSB communication fallback untuk device yang driver Android gagal
-  - Multi-partition support (ambil partisi pertama/LUN 0)
+- **UsbBlockDevice**: remove LibUSB fallback (tidak ada di libaums 0.9.4):
+  - Direct BlockDeviceDriver via `BlockDeviceDriverFactory.createBlockDevice()`
+  - Pass communication ke constructor (fix duplicate field)
+  - Simplified endpoint detection (BULK type=2, direction=0 untuk OUT)
+- **WriteService**: 
+  - WakeLock acquire/release untuk mencegah sleep saat write
+  - Rolling speed calculation (5-sample moving average)
+  - ETA display di notification
 - Downgrade libaums 0.10.0 → 0.9.4 (API stable)
 - UI: ganti long-press button jadi button biasa "Tulis" dengan dialog konfirmasi
 - UI: tambah expandable log section (▶ Tampilkan log / ▼ Sembunyikan log)
@@ -23,6 +32,7 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 - **USB non-root**: komunikasi langsung via BlockDeviceDriver (tanpa unmount, seperti EtcherDroid)
 - **Root backend**: unmount otomatis semua partisi device sebelum write
 - UsbBlockDevice: detail logging untuk diagnosa init/driver failure
+- Build error: unresolved LibusbCommunicationCreator (removed from libaums 0.9.4)
 
 ### Diperbaiki (sesi sebelumnya)
 - Tekan-tahan button tidak jalan: LongPressButton ganti dari Button ke Box+combinedClickable (primary onClick empty)

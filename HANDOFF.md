@@ -39,6 +39,8 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
   - Share log crash: FLAG_ACTIVITY_NEW_TASK di Intent.createChooser
   - POST_NOTIFICATIONS freeze: request permission di onCreate untuk Android 13+
   - minSdk turun ke 24 (Android 7.0+)
+- **Priority 1 features** (uncommitted): WakeLock (PARTIAL_WAKE_LOCK 1h), rolling speed (5-sample avg), ETA di notif.
+- **UsbBlockDevice fix** (uncommitted): remove LibUSB fallback, pass communication ke constructor.
 - Build lokal: perlu Gradle wrapper 8.10.2, JDK 17, Android SDK 35. Build via GitHub Actions (`build-ci.yml`).
 - Belum diuji di perangkat nyata (USB OTG, card reader, root).
 
