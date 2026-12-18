@@ -22,7 +22,7 @@ jobs:
           gradle-version: 8.10.2
           cache-read-only: false
       - name: Unit test
-        run: gradle --no-daemon test --refresh-dependencies
+        run: gradle --no-daemon test
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
