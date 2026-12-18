@@ -54,6 +54,7 @@ Alur data: `MainActivity` → `MainViewModel` → `ImageWriter` → `BlockDevice
 | `CHANGELOG.md` | Catatan perubahan per versi; perbarui tiap perubahan | bagian `Belum dirilis` |
 | `docs/RENCANA.md` | Rencana produk lengkap (jarang dibaca) | — |
 | `docs/TROUBLESHOOTING.md` | Panduan troubleshooting USB errors, libaums issues, workaround | — |
+| `docs/COMPARISON.md` | Perbandingan EtcherDroid vs burn2disk vs LiCik-Helper, rekomendasi fitur prioritas | — |
 
 ## Konvensi
 
