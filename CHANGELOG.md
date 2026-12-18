@@ -6,6 +6,11 @@ Perbarui file ini pada **setiap** perubahan (bagian `Belum dirilis`), lalu pinda
 ## Belum dirilis
 
 ### Diperbaiki
+- Backend root: unmount otomatis semua partisi device sebelum write (fix mounted device corruption)
+- Backend USB: warning wajib eject manual via Settings sebelum write (non-root tidak bisa unmount)
+- UsbBlockDevice: debug log semua field untuk diagnosa driver lookup failure
+
+### Diperbaiki (sesi sebelumnya)
 - Tekan-tahan button tidak jalan: LongPressButton ganti dari Button ke Box+combinedClickable (primary onClick empty)
 - Format target (FAT32/NTFS/exFAT/ext4) tidak tampil: tambah `targetFormat` & `targetRemovable` ke UiState (MainViewModel.kt), tampilkan di card 2 (MainActivity.kt)
 - Removable check tidak tampil: tampilkan "✓ Removable" atau "✗ Internal storage (tidak aman)"

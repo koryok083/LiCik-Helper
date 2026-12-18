@@ -30,15 +30,16 @@ Agen chat tanpa akses file: unggah `dist/KONTEKS.md` (dibuat `scripts/make-conte
 
 ## Status
 
-- **Versi 1.0.0** (rilis pertama): USB OTG, root backend (libsu 5.2.2), dekompresi `.gz`/`.zip`/`.xz`/`.zst`, verifikasi SHA-256, pagar keselamatan, UI satu layar, foreground service, konfirmasi long-press, deteksi partisi MBR/GPT, format detection (FAT32/NTFS/exFAT/ext4), ISO hybrid detection, WIM detection.
-- **v1.5 selesai:** Root backend via libsu, UI selector USB/Root.
-- **v2.0 selesai:** Windows ISO/WIM support, format detection lengkap.
-- **Logging + sharing.** Write events dicatat ke file, bisa dibagikan via intent.
-- **Bug fixes UI (sesi ini):**
-  - Tekan-tahan button: ganti ke Box+combinedClickable
-  - Format target & removable tampil di card 2
-  - Error message & log button ada di card 3
-  - Partisi detection fallback jika null
+- **Versi 1.0.0** (rilis pertama, commit 9975237): USB OTG, root backend (libsu 5.2.2), dekompresi `.gz`/`.zip`/`.xz`/`.zst`, verifikasi SHA-256, pagar keselamatan, UI satu layar, foreground service, konfirmasi long-press, deteksi partisi MBR/GPT, format detection (FAT32/NTFS/exFAT/ext4), ISO hybrid detection, WIM detection.
+- **9 bug fixes UI** (commit ad09d3f, 8f59112, d897d3d):
+  - LongPressButton crash: Box+combinedClickable (bukan Button), import clip & background
+  - Format target & removable tidak tampil: tambah targetFormat/targetRemovable ke UiState, detect saat select
+  - Error message hilang: tampilkan s.message di card 3
+  - Partisi fallback: "Mendeteksi..." / "Tidak ada partisi"
+  - Share log crash: FLAG_ACTIVITY_NEW_TASK di Intent.createChooser
+  - POST_NOTIFICATIONS freeze: request permission di onCreate untuk Android 13+
+  - minSdk turun ke 24 (Android 7.0+)
+- Build lokal: perlu Gradle wrapper 8.10.2, JDK 17, Android SDK 35. Build via GitHub Actions (`build-ci.yml`).
 - Belum diuji di perangkat nyata (USB OTG, card reader, root).
 
 ## TODO berikutnya (urut)

@@ -176,6 +176,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     val (formatType, removable, warning) = device?.use { dev ->
                         val format = FormatDetector.detect(dev)
                         val warn = when {
+                            _state.value.backend == "usb" ->
+                                "⚠️ Pastikan USB sudah di-eject (Settings → Storage) sebelum menulis. Device yang masih mounted akan gagal."
                             format.type == "FAT32" && format.maxFileSize != null && imageSize > format.maxFileSize ->
                                 "Target berformat FAT32 (batas 4GB). Image ${imageSize / 1024 / 1024 / 1024}GB tidak akan muat."
                             format.type == "unknown" ->

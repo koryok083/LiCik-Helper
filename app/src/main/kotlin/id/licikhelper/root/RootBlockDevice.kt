@@ -29,9 +29,19 @@ class RootBlockDevice(
     }
 
     override fun write(offsetBytes: Long, buf: ByteArray, len: Int) {
+        // Unmount semua partisi dari device ini sebelum write
+        if (offsetBytes == 0L) {
+            unmountDevice()
+        }
         // ponytail: simplified; prod: use dd or direct ioctl
         val hex = buf.take(len).joinToString("") { "%02x".format(it) }
         Shell.cmd("printf '\\x${hex.chunked(2).joinToString("\\x")}' | dd of=$devicePath bs=1 seek=$offsetBytes 2>/dev/null").exec()
+    }
+
+    private fun unmountDevice() {
+        // Unmount semua mount point dari device ini (sda -> sda1, sda2, ...)
+        val baseDev = devicePath.substringAfterLast("/").replace(Regex("\\d+$"), "")
+        Shell.cmd("umount /dev/block/${baseDev}* 2>/dev/null || true").exec()
     }
 
     override fun flush() {
