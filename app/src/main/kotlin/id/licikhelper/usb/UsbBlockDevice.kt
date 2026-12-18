@@ -43,18 +43,29 @@ class UsbBlockDevice private constructor(
             android.util.Log.i("UsbBlockDevice", "open: mulai unmount")
             try {
                 unmountUsbDevice(context, msd.usbDevice)
-                android.util.Log.i("UsbBlockDevice", "open: unmount selesai")
+                android.util.Log.i("UsbBlockDevice", "open: unmount selesai, tunggu 2s")
+                Thread.sleep(2000) // Grace period lebih lama untuk flush
             } catch (e: Exception) {
                 android.util.Log.w("UsbBlockDevice", "open: unmount exception (lanjut): ${e.message}")
             }
 
             android.util.Log.i("UsbBlockDevice", "open: mulai init")
-            try {
-                msd.init()
-                android.util.Log.i("UsbBlockDevice", "open: init selesai")
-            } catch (e: Exception) {
-                android.util.Log.e("UsbBlockDevice", "open: init exception", e)
-                throw e
+            var lastError: Exception? = null
+            repeat(3) { attempt ->
+                try {
+                    msd.init()
+                    android.util.Log.i("UsbBlockDevice", "open: init selesai (attempt ${attempt + 1})")
+                    lastError = null
+                    return@repeat
+                } catch (e: Exception) {
+                    lastError = e
+                    android.util.Log.w("UsbBlockDevice", "open: init attempt ${attempt + 1} gagal: ${e.message}")
+                    if (attempt < 2) Thread.sleep(1000)
+                }
+            }
+            if (lastError != null) {
+                android.util.Log.e("UsbBlockDevice", "open: init gagal setelah 3 retry", lastError)
+                throw IllegalStateException("USB init gagal: ${lastError.message}. Cabut dan colok ulang USB.", lastError)
             }
 
             android.util.Log.i("UsbBlockDevice", "open: ambil partisi")
