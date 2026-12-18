@@ -53,9 +53,11 @@ class UsbBlockDevice private constructor(
          */
         private fun findDriver(msd: UsbMassStorageDevice): BlockDeviceDriver? {
             var c: Class<*>? = msd.javaClass
+            val debugFields = mutableListOf<String>()
             while (c != null && c != Any::class.java) {
                 for (f in c.declaredFields) {
                     val v = runCatching { f.isAccessible = true; f.get(msd) }.getOrNull()
+                    debugFields.add("${f.name}:${f.type.simpleName}=${v?.javaClass?.simpleName ?: "null"}")
                     if (v is BlockDeviceDriver) return v
                     if (v is Map<*, *>) {
                         val d = v.values.firstOrNull { it is BlockDeviceDriver }
@@ -64,6 +66,7 @@ class UsbBlockDevice private constructor(
                 }
                 c = c.superclass
             }
+            android.util.Log.w("UsbBlockDevice", "findDriver: field tidak ada atau type berubah: ${debugFields.joinToString(", ")}")
             return null
         }
     }
